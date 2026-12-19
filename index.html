@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LifeDrop — Blood Bank & Donor Management</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900">
+
+  <!-- Navbar -->
+  <nav class="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-xl bg-rose-600 flex items-center justify-center text-white font-extrabold text-lg">🩸</div>
+        <span class="font-extrabold text-xl tracking-tight text-slate-900">Life<span class="text-rose-600">Drop</span></span>
+      </div>
+      <div class="flex items-center gap-3 sm:gap-5">
+        <a href="#donors" class="text-sm font-medium text-slate-600 hover:text-rose-600 hidden sm:inline">Find Donors</a>
+        <a href="#register" class="text-sm font-medium text-slate-600 hover:text-rose-600 hidden sm:inline">Become Donor</a>
+        <a href="admin.html" class="text-sm font-medium text-slate-600 hover:text-rose-600">Admin</a>
+        <button onclick="openRequestModal()" class="bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold px-4 py-2 rounded-xl shadow-sm transition">
+          Request Blood
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="relative overflow-hidden bg-gradient-to-br from-rose-600 via-rose-700 to-red-800 text-white py-20 px-4">
+    <div class="max-w-5xl mx-auto text-center">
+      <span class="inline-block bg-white/15 backdrop-blur px-4 py-1.5 rounded-full text-xs font-semibold tracking-wide uppercase mb-5">
+        Save Lives in Real-Time
+      </span>
+      <h1 class="text-4xl sm:text-6xl font-extrabold leading-tight mb-5">
+        Donate Blood, Be the Reason <br class="hidden sm:block" /> Someone Smiles Today.
+      </h1>
+      <p class="text-rose-100 text-base sm:text-lg max-w-2xl mx-auto mb-8">
+        Search verified blood donors by blood group & city instantly, register as a donor, or raise an emergency blood request in seconds.
+      </p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="#donors" class="bg-white text-rose-700 font-bold px-6 py-3 rounded-xl shadow-lg hover:bg-rose-50 transition">
+          Search Donors
+        </a>
+        <a href="#register" class="bg-rose-900/40 border border-white/30 text-white font-semibold px-6 py-3 rounded-xl hover:bg-rose-900/60 transition">
+          Register as Donor
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Stats -->
+  <section class="max-w-6xl mx-auto px-4 -mt-8 relative z-10">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 text-center">
+        <div id="stat-donors" class="text-3xl font-extrabold text-rose-600">0</div>
+        <div class="text-sm text-slate-500 font-medium mt-1">Available Donors</div>
+      </div>
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 text-center">
+        <div id="stat-groups" class="text-3xl font-extrabold text-slate-900">8</div>
+        <div class="text-sm text-slate-500 font-medium mt-1">Blood Groups Supported</div>
+      </div>
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 text-center">
+        <div id="stat-requests" class="text-3xl font-extrabold text-emerald-600">0</div>
+        <div class="text-sm text-slate-500 font-medium mt-1">Active Blood Requests</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Search & Donors List -->
+  <section id="donors" class="max-w-7xl mx-auto px-4 py-16">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+      <div>
+        <h2 class="text-3xl font-bold text-slate-900">Find Blood Donors</h2>
+        <p class="text-slate-500 mt-1">Filter by blood group or city to contact donors directly.</p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <select id="filter-group" class="bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-rose-500">
+          <option value="">All Blood Groups</option>
+        </select>
+        <input id="filter-city" type="text" placeholder="Search city (e.g. Washim)" class="bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        <button onclick="loadDonors()" class="bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition">
+          Search
+        </button>
+      </div>
+    </div>
+
+    <div id="donors-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="col-span-full text-center py-10 text-slate-400">Loading donors...</div>
+    </div>
+  </section>
+
+  <!-- Become a Donor Form -->
+  <section id="register" class="bg-white border-t border-slate-200 py-16 px-4">
+    <div class="max-w-3xl mx-auto">
+      <div class="text-center mb-8">
+        <h2 class="text-3xl font-bold text-slate-900">Register as a Blood Donor</h2>
+        <p class="text-slate-500 mt-1">Your details will help someone in an emergency.</p>
+      </div>
+      <form id="donor-form" class="bg-slate-50 p-6 sm:p-8 rounded-2xl border border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <input name="full_name" required placeholder="Full Name" class="bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm" />
+        <input name="mobile_number" required placeholder="Mobile Number" class="bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm" />
+        <input name="email" type="email" required placeholder="Email Address" class="bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm" />
+        <input name="age" type="number" min="18" max="65" required placeholder="Age (18-65)" class="bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm" />
+        <select name="gender" required class="bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm">
+          <option value="">Select Gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+        <select name="blood_group" id="donor-blood-group" required class="bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm">
+          <option value="">Select Blood Group</option>
+        </select>
+        <input name="city" required placeholder="City" class="bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm sm:col-span-2" />
+        <textarea name="address" rows="2" placeholder="Full Address (Optional)" class="bg-white border border-slate-300 rounded-xl px-4 py-3 text-sm sm:col-span-2"></textarea>
+        <button type="submit" class="sm:col-span-2 bg-rose-600 hover:bg-rose-700 text-white font-bold py-3.5 rounded-xl shadow transition">
+          Register as Donor
+        </button>
+      </form>
+      <p id="donor-msg" class="text-center text-sm font-medium mt-4 hidden"></p>
+    </div>
+  </section>
+
+  <!-- Blood Request Modal -->
+  <div id="request-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-slate-900">Request Blood</h3>
+        <button onclick="closeRequestModal()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+      <form id="request-form" class="space-y-3">
+        <input name="requester_name" required placeholder="Patient / Requester Name" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm" />
+        <input name="requester_phone" required placeholder="Contact Number" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm" />
+        <div class="grid grid-cols-2 gap-3">
+          <select name="blood_group_needed" id="req-blood-group" required class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm">
+            <option value="">Blood Group</option>
+          </select>
+          <input name="city" required placeholder="City" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm" />
+        </div>
+        <input name="require_for" required placeholder="Require For (e.g. Self, Mother, Friend)" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm" />
+        <input name="hospital_name" placeholder="Hospital Name (Optional)" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm" />
+        <textarea name="message" rows="2" placeholder="Urgent notes / message" class="w-full border border-slate-300 rounded-xl px-4 py-2.5 text-sm"></textarea>
+        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl transition">
+          Submit Blood Request
+        </button>
+      </form>
+      <p id="req-msg" class="text-center text-sm font-medium mt-3 hidden"></p>
+    </div>
+  </div>
+
+  <footer class="bg-slate-900 text-slate-400 text-center py-6 text-sm">
+    © 2026 LifeDrop — Powered by Supabase & GitHub Pages
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
