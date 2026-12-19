@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeDrop — Blood Bank &amp; Donor Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'light-primary': '#93000B',
+            'light-on-primary': '#FFFFFF',
+            'light-primary-container': '#B91C1C',
+            'light-on-primary-container': '#FFCDC7',
+            'light-secondary': '#006A63',
+            'light-on-secondary': '#FFFFFF',
+            'light-secondary-container': '#99EFE5',
+            'light-on-secondary-container': '#006F67',
+            'light-tertiary': '#00497F',
+            'light-on-tertiary': '#FFFFFF',
+            'light-tertiary-container': '#0061A6',
+            'light-on-tertiary-container': '#C1DBFF',
+            'light-error': '#BA1A1A',
+            'light-on-error': '#FFFFFF',
+            'light-error-container': '#FFDAD6',
+            'light-on-error-container': '#93000A',
+            'light-background': '#FBF9F7',
+            'light-on-background': '#1B1C1B',
+            'light-surface': '#FBF9F7',
+            'light-surface-dim': '#DBDAD8',
+            'light-surface-bright': '#FBF9F7',
+            'light-surface-container-lowest': '#FFFFFF',
+            'light-surface-container-low': '#F5F3F1',
+            'light-surface-container': '#EFEDEC',
+            'light-surface-container-high': '#EAE8E6',
+            'light-surface-container-highest': '#E4E2E0',
+            'light-on-surface': '#1B1C1B',
+            'light-surface-variant': '#FFDAD6',
+            'light-on-surface-variant': '#5B403D',
+            'light-outline': '#8F6F6C',
+            'light-outline-variant': '#E4BEB9',
+            'light-inverse-surface': '#30302F',
+            'light-inverse-on-surface': '#F2F0EE',
+            'light-inverse-primary': '#FFB4AB',
+            'light-shadow': '#000000',
+            'light-scrim': '#000000',
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '12px',
+            'md': '12px',
+            'lg': '20px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+            'section': '40px',
+            'page-margin': '24px',
+          },
+          fontFamily: {
+            'display': ['"Fraunces"', 'sans-serif'],
+            'headline': ['"Fraunces"', 'sans-serif'],
+            'title': ['"Recursive"', 'sans-serif'],
+            'body': ['"Recursive"', 'sans-serif'],
+            'label': ['"Recursive"', 'sans-serif'],
+            'mono': ['"Chivo Mono"', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['52px', { lineHeight: '58px', letterSpacing: '-0.75px', fontWeight: '700' }],
+            'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+            'mono-metric': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+            'mono-metric-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+            'mono-badge': ['14px', { lineHeight: '18px', letterSpacing: '0.2px', fontWeight: '700' }],
+          },
+          transitionDuration: {
+            'state-change': '120ms',
+          },
+          transitionTimingFunction: {
+            'state-change': 'ease-out',
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Recursive:wght@400;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      14% { transform: scale(1.18); opacity: 1; }
+      28% { transform: scale(1); opacity: 0.9; }
+      42% { transform: scale(1.12); opacity: 1; }
+      70% { transform: scale(1); opacity: 0.85; }
+    }
+    .animate-heartbeat {
+      animation: heartbeat 2.2s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-light-surface text-light-on-surface font-body antialiased">
+
+  <!-- Sticky Navbar -->
+  <nav class="sticky top-0 z-40 bg-light-surface-container-lowest/95 border-b border-light-outline-variant">
+    <div class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg lg:px-gutter-xl h-16 flex items-center justify-between gap-gutter-md">
+      <a href="#" class="flex items-center gap-gutter-sm shrink-0">
+        <div class="w-10 h-10 rounded-full bg-light-primary flex items-center justify-center text-light-on-primary">
+          <span class="material-symbols-outlined text-title-lg animate-heartbeat" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">favorite</span>
+        </div>
+        <span class="font-headline text-title-lg font-bold tracking-tight text-light-on-surface">
+          Life<span class="text-light-primary">Drop</span>
+        </span>
+      </a>
+
+      <div class="flex items-center gap-gutter-sm sm:gap-gutter-lg">
+        <a href="#donors" class="text-label-lg font-label text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change hidden md:inline">Find Donors</a>
+        <a href="#register" class="text-label-lg font-label text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change hidden md:inline">Become Donor</a>
+        <a href="#live-requests" class="text-label-lg font-label text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change hidden sm:inline">Live Desk</a>
+        <a href="admin.html" class="text-label-lg font-label text-light-on-surface-variant hover:text-light-primary transition-colors duration-state-change">Admin</a>
+        <button type="button" onclick="openRequestModal()" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-primary px-gutter-md sm:px-gutter-lg py-2.5 text-light-on-primary font-body font-semibold transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-body-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">emergency</span>
+          <span class="text-label-lg font-body">Request Blood</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main>
+    <!-- Full-Bleed Story Hero -->
+    <header class="relative overflow-hidden bg-light-inverse-surface text-light-on-primary">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrDd8lqWqiWtsveUPv6STmTTpBPXOZDbT6P9LCOxdhLuGeJ-yHSiZdDlXxTYlSgBQcWb3eIv3vk5sH0ACCoTqteanmx-_BAQXpxyL6IfQJoKdWmtA9slqP529wTnzL2Yue_8tjjb4FExTwyGrMwtNnhDTyEFtrDiaabTtBdkbry3rxJ08OdE0XDhkyH-09FVpBrxyrz850can731O9wSS4MedA1FBidn-jAA4y4Uqf_k5n0gWuiJERVE7g" alt="Doctor caring for a smiling blood donor in a sunlit clinic" class="absolute inset-0 w-full h-full object-cover object-center">
+      <div class="absolute inset-0 bg-gradient-to-r from-light-inverse-surface/90 via-light-inverse-surface/80 to-light-primary/70"></div>
+
+      <div class="relative z-10 max-w-5xl mx-auto px-gutter-md sm:px-gutter-lg py-16 sm:py-24 text-center flex flex-col items-center gap-gutter-md">
+        <span role="status" class="inline-flex items-center gap-gutter-sm rounded-full bg-light-surface-container-lowest/15 border border-light-on-primary/25 px-gutter-md py-1.5 text-light-on-primary">
+          <span class="w-2.5 h-2.5 rounded-full bg-light-secondary-container animate-pulse" aria-hidden="true"></span>
+          <span class="text-label-sm font-label">Save Lives in Real-Time • Doctor-Verified Network</span>
+        </span>
+
+        <h1 class="font-display text-display-lg-mobile md:text-display-lg text-light-on-primary text-balance max-w-4xl">
+          Donate Blood, Be the Reason Someone Smiles Today.
+        </h1>
+
+        <p class="font-body text-body-md sm:text-body-lg text-light-inverse-on-surface text-pretty max-w-2xl">
+          Search verified blood donors by blood group and city instantly, register as a donor, or raise an emergency blood request in seconds.
+        </p>
+
+        <div class="flex flex-wrap justify-center gap-gutter-md pt-2">
+          <a href="#donors" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-surface-container-lowest text-light-primary font-body font-semibold px-gutter-xl py-3.5 hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+            <span class="text-label-lg">Search Donors</span>
+          </a>
+          <a href="#register" class="inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-inverse-surface/50 border border-light-on-primary/40 text-light-on-primary font-body font-semibold px-gutter-xl py-3.5 hover:bg-light-inverse-surface/70 transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">volunteer_activism</span>
+            <span class="text-label-lg">Register as Donor</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Overlapping 3-Stat Strip -->
+    <section aria-label="Live Network Statistics" class="max-w-6xl mx-auto px-gutter-md sm:px-gutter-lg -mt-10 relative z-20">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">
+        <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col items-center text-center gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs text-light-primary">
+            <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">favorite</span>
+            <span id="stat-donors" class="font-mono text-mono-metric-mobile md:text-mono-metric text-light-primary tabular-nums">0</span>
+          </div>
+          <p class="font-label text-label-lg text-light-on-surface-variant">Available Donors</p>
+        </article>
+
+        <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col items-center text-center gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs text-light-on-surface">
+            <span class="material-symbols-outlined text-title-md text-light-primary" aria-hidden="true">bloodtype</span>
+            <span id="stat-groups" class="font-mono text-mono-metric-mobile md:text-mono-metric text-light-on-surface tabular-nums">8</span>
+          </div>
+          <p class="font-label text-label-lg text-light-on-surface-variant">Blood Groups Supported</p>
+        </article>
+
+        <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col items-center text-center gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs text-light-secondary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitor_heart</span>
+            <span id="stat-requests" class="font-mono text-mono-metric-mobile md:text-mono-metric text-light-secondary tabular-nums">0</span>
+          </div>
+          <p class="font-label text-label-lg text-light-on-surface-variant">Active Blood Requests</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Live Medical Desk & Emergency Feed -->
+    <section id="live-requests" class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg pt-section">
+      <div class="rounded-lg bg-light-surface-container-low border border-light-outline-variant p-gutter-lg flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+        <div class="flex items-start sm:items-center gap-gutter-md">
+          <div class="w-12 h-12 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">stethoscope</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <span class="font-title text-title-md text-light-on-surface">Live Hospital Coordination Desk</span>
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-light-secondary-container text-light-on-secondary-container px-2.5 py-0.5 text-label-sm font-label">
+                <span class="w-2 h-2 rounded-full bg-light-secondary animate-pulse" aria-hidden="true"></span>
+                Dr. Meera Kulkarni On Call
+              </span>
+            </div>
+            <p id="live-ticker-text" class="font-body text-body-sm text-light-on-surface-variant">
+              Loading latest urgent requests...
+            </p>
+          </div>
+        </div>
+
+        <button type="button" onclick="openRequestModal()" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-gutter-lg py-2.5 text-light-primary font-label text-label-lg hover:border-light-primary transition-colors duration-state-change shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">add_alert</span>
+          <span>Post Urgent Need</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Search & Donors List -->
+    <section id="donors" class="max-w-7xl mx-auto px-gutter-md sm:px-gutter-lg py-section">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-gutter-lg mb-gutter-lg">
+        <div class="flex flex-col gap-gutter-xs">
+          <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance">Find Blood Donors</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant">Filter by blood group or city to contact verified donors directly.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <select id="filter-group" aria-label="Filter by Blood Group" onchange="loadDonors()" class="rounded-full bg-light-surface-container-lowest border border-light-outline-variant px-gutter-md py-2.5 text-body-md font-body text-light-on-surface focus:outline-none focus:ring-2 focus:ring-light-primary/20 focus:border-light-primary">
+            <option value="">All Blood Groups</option>
+          </select>
+
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined absolute left-3 text-light-on-surface-variant text-title-md pointer-events-none" aria-hidden="true">location_on</span>
+            <input id="filter-city" type="text" placeholder="Search city (e.g. Washim)" oninput="loadDonors()" class="rounded-full bg-light-surface-container-lowest border border-light-outline-variant pl-10 pr-gutter-md py-2.5 text-body-md font-body text-light-on-surface placeholder:text-light-on-surface-variant/60 focus:outline-none focus:ring-2 focus:ring-light-primary/20 focus:border-light-primary">
+          </div>
+
+          <button type="button" onclick="loadDonors()" class="inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-inverse-surface text-light-inverse-on-surface text-label-lg font-label px-gutter-lg py-2.5 hover:opacity-90 transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">search</span>
+            <span>Search</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Blood Group Chips -->
+      <div id="quick-chips" class="flex flex-wrap items-center gap-gutter-sm mb-gutter-lg" role="group" aria-label="Quick blood group filter">
+        <button type="button" onclick="quickFilterGroup('')" data-group="" class="quick-chip rounded-full px-gutter-md py-1.5 font-mono text-mono-badge bg-light-primary text-light-on-primary transition-colors duration-state-change">All</button>
+        <button type="button" onclick="quickFilterGroup('O+')" data-group="O+" class="quick-chip rounded-full px-gutter-md py-1.5 font-mono text-mono-badge bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary transition-colors duration-state-change">O+</button>
+        <button type="button" onclick="quickFilterGroup('O-')" data-group="O-" class="quick-chip rounded-full px-gutter-md py-1.5 font-mono text-mono-badge bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary transition-colors duration-state-change">O-</button>
+        <button type="button" onclick="quickFilterGroup('A+')" data-group="A+" class="quick-chip rounded-full px-gutter-md py-1.5 font-mono text-mono-badge bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary transition-colors duration-state-change">A+</button>
+        <button type="button" onclick="quickFilterGroup('B+')" data-group="B+" class="quick-chip rounded-full px-gutter-md py-1.5 font-mono text-mono-badge bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary transition-colors duration-state-change">B+</button>
+        <button type="button" onclick="quickFilterGroup('AB+')" data-group="AB+" class="quick-chip rounded-full px-gutter-md py-1.5 font-mono text-mono-badge bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary transition-colors duration-state-change">AB+</button>
+      </div>
+
+      <!-- Donors Grid -->
+      <div id="donors-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+        <div class="col-span-full text-center py-10 text-light-on-surface-variant">Loading donors from Supabase...</div>
+      </div>
+    </section>
+
+    <!-- Become a Donor Section -->
+    <section id="register" class="bg-light-surface-container-low border-t border-light-outline-variant py-section px-gutter-md sm:px-gutter-lg">
+      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+        <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+          <div class="overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrC89S79xwLXqQCgfLjAKBOvreh51GE1-ZuUo3Sl22-ytSQsjFznSTxlq_JSD9wMF6w4wZj1xu-4DFkxS-zRPeAqKH_PtGbqUFTzAnqG8VLFk98d0vJXlo_PhIJJR9SlmLvxoK33vOS9qHwwqNpHOok6OIiS5moEQoe-GSjaXiQdz_wTEKedZoYdfy7B0jCUsjxHUCIHl3Ecvvt6ywNQm_6PuXIPuyNLZvcIT-XlvAFX12gMcK3BRA5A7dkU" alt="Nurse and blood donor making a heart gesture in a warm sunlit hospital room" class="w-full h-64 sm:h-72 object-cover">
+            <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm text-light-secondary">
+                <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified_user</span>
+                <span class="font-label text-label-sm">Medical Care Promise</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface text-pretty">
+                “One pint of donated blood carries the power to keep three hearts beating. Every donor here is medically screened and respected.”
+              </p>
+              <div class="flex items-center gap-gutter-sm pt-1">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBbIUa0E1GppX8AqrSH5l8oMF9jCaoyk87y394aBDWJjZo6aegkwiql4zKRWPijwrxalJRwI5cSnTtS8faxLx5pxWfJRuIeAXcYIPR3dpWJ5nsIrrNbOwd2rCn1zS3LarjNgViCXEL4CaMLmsXYH6H0icuAyVJM-LM79mK_0h-JVPMRjdssXAXpdvIoCPBSDyeS8tXodRoRUaCEJVkrA5kvjsFplMP_6uaydxLBbL5TCTQI" alt="Dr. Meera Kulkarni" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant">
+                <div>
+                  <p class="font-title text-body-sm font-semibold text-light-on-surface">Dr. Meera Kulkarni</p>
+                  <p class="font-body text-label-sm text-light-on-surface-variant">Chief Blood Bank Officer</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-light-on-surface text-balance">Register as a Blood Donor</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant">Your details will help save someone’s life in an emergency.</p>
+          </div>
+
+          <form id="donor-form" class="bg-light-surface-container-lowest p-gutter-lg sm:p-gutter-xl rounded-xl border border-light-outline-variant grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface">Full Name</span>
+              <input name="full_name" required placeholder="e.g. Priya Deshmukh" class="rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-3 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface">Mobile Number</span>
+              <input name="mobile_number" type="tel" required placeholder="+91 98765 43210" class="rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-3 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface">Email Address</span>
+              <input name="email" type="email" required placeholder="priya@example.com" class="rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-3 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface">Age (18–65)</span>
+              <input name="age" type="number" min="18" max="65" required placeholder="26" class="rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-3 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface">Gender</span>
+              <select name="gender" required class="rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-3 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface">Blood Group</span>
+              <select name="blood_group" id="donor-blood-group" required class="rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-3 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+                <option value="">Select Blood Group</option>
+              </select>
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs sm:col-span-2">
+              <span class="font-label text-label-sm text-light-on-surface">City</span>
+              <input name="city" required placeholder="e.g. Washim" class="rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-3 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+            </label>
+
+            <label class="flex flex-col gap-gutter-xs sm:col-span-2">
+              <span class="font-label text-label-sm text-light-on-surface">Full Address (Optional)</span>
+              <textarea name="address" rows="2" placeholder="Area, landmark, or nearest hospital" class="rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-3 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"></textarea>
+            </label>
+
+            <button type="submit" class="sm:col-span-2 inline-flex items-center justify-center gap-gutter-sm rounded-full bg-light-primary hover:bg-light-primary-container text-light-on-primary font-body font-semibold text-label-lg py-3.5 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">favorite</span>
+              <span>Register as Donor</span>
+            </button>
+          </form>
+
+          <p id="donor-msg" class="text-center text-body-md font-semibold hidden" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Blood Request Modal -->
+  <dialog id="request-modal" aria-labelledby="modal-standard-01-title" aria-describedby="modal-standard-01-desc" class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg max-w-lg w-full text-light-on-surface backdrop:bg-light-scrim/60 m-auto">
+    <header class="flex items-start justify-between gap-gutter-md mb-gutter-md">
+      <div>
+        <h2 id="modal-standard-01-title" class="font-headline text-headline-md text-light-on-surface">Request Blood</h2>
+        <p id="modal-standard-01-desc" class="font-body text-body-sm text-light-on-surface-variant">Notifies nearby verified donors and our medical desk immediately.</p>
+      </div>
+      <button type="button" onclick="closeRequestModal()" aria-label="Close dialog" class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container text-light-on-surface hover:bg-light-surface-container-high transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <form id="request-form" class="flex flex-col gap-gutter-sm">
+      <input name="requester_name" required placeholder="Patient / Requester Name" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-2.5 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+      <input name="requester_phone" type="tel" required placeholder="Contact Number" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-2.5 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <select name="blood_group_needed" id="req-blood-group" required class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-2.5 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+          <option value="">Blood Group</option>
+        </select>
+        <input name="city" required placeholder="City" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-2.5 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+      </div>
+      <input name="require_for" required placeholder="Require For (e.g. Self, Mother, Friend)" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-2.5 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+      <input name="hospital_name" placeholder="Hospital Name (Optional)" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-2.5 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none">
+      <textarea name="message" rows="2" placeholder="Urgent notes / message" class="w-full rounded-md bg-light-surface border border-light-outline-variant px-gutter-md py-2.5 text-body-md font-body text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20 focus:outline-none"></textarea>
+      <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs rounded-full bg-light-primary hover:bg-light-primary-container text-light-on-primary font-body font-semibold text-label-lg py-3 mt-1 transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-title-md" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">send</span>
+        <span>Submit Blood Request</span>
+      </button>
+    </form>
+    <p id="req-msg" class="text-center text-body-sm font-semibold mt-3 hidden" role="status"></p>
+  </dialog>
+
+  <footer class="bg-light-inverse-surface text-light-inverse-on-surface py-gutter-xl px-gutter-md text-center">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-gutter-sm">
+      <p class="font-body text-body-sm">© 2026 LifeDrop — Powered by Supabase &amp; GitHub Pages</p>
+      <p class="font-body text-body-sm flex items-center gap-1.5">
+        <span class="material-symbols-outlined text-body-md text-light-inverse-primary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">favorite</span>
+        <span>Every drop keeps a heart beating.</span>
+      </p>
+    </div>
+  </footer>
+
+  <script>
+    // Replace with your Supabase Project credentials (Settings -> API)
+    const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Load Blood Groups into dropdowns
+    async function loadBloodGroups() {
+      const { data, error } = await db.from("blood_groups").select("group_name").order("group_name");
+      if (error || !data) return;
+
+      const ids = ["filter-group", "donor-blood-group", "req-blood-group"];
+      ids.forEach((id) => {
+        const select = document.getElementById(id);
+        if (!select) return;
+        data.forEach((bg) => {
+          const opt = document.createElement("option");
+          opt.value = bg.group_name;
+          opt.textContent = bg.group_name;
+          select.appendChild(opt);
+        });
+      });
+      document.getElementById("stat-groups").textContent = data.length;
+    }
+
+    // Quick Chip Filter
+    function quickFilterGroup(group) {
+      document.getElementById("filter-group").value = group;
+      document.querySelectorAll(".quick-chip").forEach((chip) => {
+        const isMatch = chip.getAttribute("data-group") === group;
+        chip.className = isMatch
+          ? "quick-chip rounded-full px-gutter-md py-1.5 font-mono text-mono-badge bg-light-primary text-light-on-primary transition-colors duration-state-change"
+          : "quick-chip rounded-full px-gutter-md py-1.5 font-mono text-mono-badge bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:border-light-primary transition-colors duration-state-change";
+      });
+      loadDonors();
+    }
+
+    // Load Donors from Supabase
+    async function loadDonors() {
+      const groupFilter = document.getElementById("filter-group").value.trim();
+      const cityFilter = document.getElementById("filter-city").value.trim();
+      const grid = document.getElementById("donors-grid");
+
+      grid.innerHTML = `<div class="col-span-full text-center py-10 text-light-on-surface-variant">Loading donors...</div>`;
+
+      let query = db.from("donors").select("*").eq("is_available", true).order("created_at", { ascending: false });
+      if (groupFilter) query = query.eq("blood_group", groupFilter);
+      if (cityFilter) query = query.ilike("city", `%${cityFilter}%`);
+
+      const { data, error } = await query;
+      if (error) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-light-error font-semibold">Error loading donors: ${error.message}</div>`;
+        return;
+      }
+
+      document.getElementById("stat-donors").textContent = data.length;
+
+      if (data.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-xl bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl text-center flex flex-col items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-lg text-light-primary" aria-hidden="true">search_off</span>
+            <p class="font-title text-title-lg text-light-on-surface">No matching donors found right now</p>
+            <p class="font-body text-body-md text-light-on-surface-variant max-w-md">Raise an urgent blood request so our medical desk can alert nearby hospitals and standby volunteers.</p>
+            <button type="button" onclick="openRequestModal()" class="mt-2 rounded-full bg-light-primary text-light-on-primary px-gutter-lg py-2.5 font-label text-label-lg">Request Blood Now</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = data.map((donor) => {
+        const initials = donor.full_name.split(" ").map((n) => n[0]).slice(0, 2).join("").toUpperCase();
+        const phoneClean = (donor.mobile_number || "").replace(/\D/g, "");
+        return `
+          <article class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <header class="flex items-start justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm min-w-0">
+                <div class="w-12 h-12 rounded-full bg-light-surface-variant text-light-primary font-title text-title-md flex items-center justify-center shrink-0">${initials}</div>
+                <div class="min-w-0">
+                  <h3 class="font-title text-title-md text-light-on-surface truncate">${donor.full_name}</h3>
+                  <p class="font-body text-body-sm text-light-on-surface-variant flex items-center gap-1">
+                    <span class="material-symbols-outlined text-body-sm text-light-secondary" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">verified</span>
+                    <span>${donor.city} &bull; Age ${donor.age || "-"}</span>
+                  </p>
+                </div>
+              </div>
+              <span class="font-mono text-mono-badge rounded-full bg-light-surface-variant text-light-primary px-3 py-1 shrink-0">${donor.blood_group}</span>
+            </header>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <p class="font-body text-body-sm text-light-on-surface-variant">${donor.address || "Verified community donor • Ready to help"}</p>
+              <p class="font-body text-label-sm text-light-secondary flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true"></span>
+                <span>Available Now</span>
+              </p>
+            </div>
+
+            <footer class="flex items-center justify-between gap-gutter-sm pt-3 border-t border-light-surface-container">
+              <a href="tel:${phoneClean}" class="inline-flex items-center gap-1.5 rounded-full bg-light-primary px-4 py-2 text-light-on-primary text-label-lg font-label hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-body-md" aria-hidden="true">call</span>
+                <span>Call</span>
+              </a>
+              <a href="https://wa.me/91${phoneClean}" target="_blank" class="inline-flex items-center gap-1.5 rounded-full bg-light-secondary-container px-4 py-2 text-light-on-secondary-container text-label-lg font-label hover:opacity-90 transition-opacity duration-state-change">
+                <span>WhatsApp</span>
+              </a>
+              <button type="button" onclick="prefillRequest('${donor.blood_group}', '${donor.city}')" class="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container px-3 py-2 text-light-on-surface text-label-lg font-label hover:bg-light-surface-container-high transition-colors duration-state-change">
+                <span>Req</span>
+              </button>
+            </footer>
+          </article>
+        `;
+      }).join("");
+    }
+
+    // Load Request Stats & Latest Urgent Ticker
+    async function loadRequestsStats() {
+      const { data, error, count } = await db
+        .from("blood_requests")
+        .select("*", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .limit(1);
+
+      if (!error) {
+        document.getElementById("stat-requests").textContent = count || 0;
+        const ticker = document.getElementById("live-ticker-text");
+        if (data && data.length > 0) {
+          const r = data[0];
+          ticker.innerHTML = `Active urgent need: <strong class="text-light-primary font-semibold">${r.blood_group_needed}</strong> at ${r.hospital_name || "Local Medical Center"}, ${r.city} &bull; Status: ${r.status}`;
+        } else {
+          ticker.textContent = "No active urgent requests right now. Standby donors are ready.";
+        }
+      }
+    }
+
+    // Modal Helpers
+    function openRequestModal() {
+      const dialog = document.getElementById("request-modal");
+      if (dialog && typeof dialog.showModal === "function") dialog.showModal();
+    }
+    function closeRequestModal() {
+      const dialog = document.getElementById("request-modal");
+      if (dialog && typeof dialog.close === "function") dialog.close();
+    }
+    function prefillRequest(group, city) {
+      document.getElementById("req-blood-group").value = group;
+      const cityInput = document.querySelector('#request-form input[name="city"]');
+      if (cityInput) cityInput.value = city;
+      openRequestModal();
+    }
+
+    // Register Donor Submit
+    document.getElementById("donor-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const msg = document.getElementById("donor-msg");
+      const formData = Object.fromEntries(new FormData(e.target).entries());
+      formData.age = parseInt(formData.age, 10);
+
+      const { error } = await db.from("donors").insert([formData]);
+      msg.classList.remove("hidden");
+      if (error) {
+        msg.className = "text-center text-body-md font-semibold text-light-error";
+        msg.textContent = "Error: " + error.message;
+      } else {
+        msg.className = "text-center text-body-md font-semibold text-light-secondary";
+        msg.textContent = `Thank you, ${formData.full_name}! Your ${formData.blood_group} donor profile in ${formData.city} is now live.`;
+        e.target.reset();
+        loadDonors();
+      }
+    });
+
+    // Blood Request Submit
+    document.getElementById("request-form").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const msg = document.getElementById("req-msg");
+      const formData = Object.fromEntries(new FormData(e.target).entries());
+
+      const { error } = await db.from("blood_requests").insert([formData]);
+      msg.classList.remove("hidden");
+      if (error) {
+        msg.className = "text-center text-body-sm font-semibold mt-3 text-light-error";
+        msg.textContent = "Error: " + error.message;
+      } else {
+        msg.className = "text-center text-body-sm font-semibold mt-3 text-light-secondary";
+        msg.textContent = `Emergency ${formData.blood_group_needed} request sent for ${formData.city}.`;
+        e.target.reset();
+        loadRequestsStats();
+        setTimeout(() => {
+          msg.classList.add("hidden");
+          closeRequestModal();
+        }, 1600);
+      }
+    });
+
+    // Init
+    loadBloodGroups();
+    loadDonors();
+    loadRequestsStats();
+  </script>
+</body>
+</html>
