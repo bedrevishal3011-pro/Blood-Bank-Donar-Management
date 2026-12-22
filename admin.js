@@ -66,7 +66,8 @@
     btn.disabled = false;
 
     if (error || !data || !data.session) {
-      errEl.textContent = 'Invalid email or password!';
+      console.error('Supabase Login Error:', error);
+      errEl.textContent = error ? error.message : 'Invalid email or password!';
       return;
     }
     $('admin-password').value = '';
