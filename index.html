@@ -2,691 +2,298 @@
 <!DOCTYPE html>
 <html lang="mr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#A20027">
-  <meta name="description" content="LifeDrop — रक्तदान जीवनदान. तुमच्या शहरातील उपलब्ध रक्तदाते शोधा आणि रक्तदाता म्हणून नोंदणी करा.">
-  <title>LifeDrop — रक्तदान जीवनदान | रक्तदाता व्यवस्थापन</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#8f0028">
+<meta name="description" content="LifeDrop — रक्तदान जीवनदान. उपलब्ध रक्तदाते शोधा आणि रक्तदाता म्हणून नोंदणी करा.">
+<title>LifeDrop | रक्तदान जीवनदान</title>
 
-  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            success: '#059669',
-            'light-primary': '#A20027',
-            'light-primary-container': '#C81E3A',
-            'light-secondary': '#A13D43',
-            'light-tertiary': '#005959',
-            'light-background': '#FFF8F7',
-            'light-surface': '#FFF8F7',
-            'light-on-surface': '#271718',
-            'light-on-surface-variant': '#5B4040',
-            'light-outline-variant': '#E3BDBD'
-          },
-          borderRadius: {
-            sm: '6px',
-            DEFAULT: '12px',
-            md: '12px',
-            lg: '16px',
-            xl: '24px',
-            full: '9999px'
-          },
-          spacing: {
-            'gutter-xs': '4px',
-            'gutter-sm': '8px',
-            'gutter-md': '16px',
-            'gutter-lg': '24px',
-            'gutter-xl': '32px',
-            section: '48px'
-          },
-          fontFamily: {
-            display: ['"Instrument Serif"', 'Noto Sans Devanagari', 'serif'],
-            headline: ['"Instrument Sans"', 'Noto Sans Devanagari', 'sans-serif'],
-            body: ['"Instrument Sans"', 'Noto Sans Devanagari', 'sans-serif']
-          }
-        }
-      }
-    };
-  </script>
+<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:wght@700&family=Instrument+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
-
-  <style>
-    * { box-sizing: border-box; }
-
-    [hidden] { display: none !important; }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      font-family: "Instrument Sans", "Noto Sans Devanagari", sans-serif;
-      background: #FFF8F7;
-      color: #271718;
-    }
-
-    .material-symbols-outlined {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      line-height: 1 !important;
-      overflow: hidden;
-      white-space: nowrap;
-      vertical-align: middle;
-    }
-
-    .glass-surface {
-      background: rgba(255,255,255,.82);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(227,189,189,.65);
-      box-shadow: 0 12px 36px -12px rgba(162,0,39,.12);
-    }
-
-    .glass-pill {
-      background: rgba(255,240,240,.78);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(200,30,58,.22);
-    }
-
-    .donor-card {
-      background: rgba(255,255,255,.94);
-      border: 1px solid rgba(227,189,189,.75);
-      border-radius: 24px;
-      padding: 24px;
-      box-shadow: 0 14px 32px -14px rgba(162,0,39,.14);
-      transition: transform .25s ease, box-shadow .25s ease;
-    }
-
-    .donor-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 20px 42px -14px rgba(162,0,39,.22);
-    }
-
-    .blood-badge {
-      background: linear-gradient(135deg,#A20027,#C81E3A);
-      color: white;
-      box-shadow: 0 6px 16px -4px rgba(162,0,39,.45);
-    }
-
-    .reveal { animation: cardReveal .4s ease both; }
-
-    @keyframes cardReveal {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    @keyframes floatDrop {
-      0%,100% { transform: translateY(0); }
-      50% { transform: translateY(-9px); }
-    }
-
-    .animate-drop { animation: floatDrop 5s ease-in-out infinite; }
-
-    .form-control {
-      width: 100%;
-      border: 1px solid #E3BDBD;
-      border-radius: 12px;
-      background: rgba(255,255,255,.95);
-      padding: 12px 14px;
-      color: #271718;
-      outline: none;
-      transition: border-color .2s, box-shadow .2s;
-    }
-
-    .form-control:focus {
-      border-color: #A20027;
-      box-shadow: 0 0 0 3px rgba(162,0,39,.10);
-    }
-
-    .primary-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      background: #A20027;
-      color: white;
-      border-radius: 12px;
-      padding: 12px 20px;
-      font-weight: 700;
-      transition: .2s ease;
-    }
-
-    .primary-btn:hover { background: #C81E3A; }
-    .primary-btn:disabled { opacity: .6; cursor: not-allowed; }
-
-    .secondary-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      border: 1px solid #E3BDBD;
-      background: rgba(255,255,255,.8);
-      border-radius: 12px;
-      padding: 12px 20px;
-      font-weight: 700;
-      transition: .2s ease;
-    }
-
-    .secondary-btn:hover { background: #FFE9E8; }
-
-    #request-modal {
-      background: rgba(39,23,24,.55);
-      backdrop-filter: blur(8px);
-    }
-
-    .status-message {
-      font-size: 14px;
-      font-weight: 700;
-      text-align: center;
-      margin-top: 14px;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-        transition-duration: .01ms !important;
-      }
-    }
-  </style>
+<style>
+:root{--red:#a4002d;--red2:#d51d48;--ink:#25151a;--muted:#78666b;--line:#f0dce1}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{font-family:Manrope,"Noto Sans Devanagari",sans-serif;background:#fff8fa;color:var(--ink);overflow-x:hidden}
+.material-symbols-outlined{vertical-align:middle}
+.glass{background:rgba(255,255,255,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);box-shadow:0 18px 55px rgba(105,0,35,.07)}
+.nav-glass{background:rgba(255,255,255,.82);backdrop-filter:blur(18px);border-bottom:1px solid #f4e4e9}
+.hero-bg{background:radial-gradient(circle at 85% 15%,#ffdce5 0,transparent 30%),radial-gradient(circle at 5% 90%,#ffe6ec 0,transparent 28%),linear-gradient(135deg,#fff8fa,#fff)}
+.hero-title{letter-spacing:-1.5px}
+.gradient-text{background:linear-gradient(120deg,#850022,#e22b58);-webkit-background-clip:text;background-clip:text;color:transparent}
+.primary{background:linear-gradient(135deg,#9d002b,#d91e4c);color:white;box-shadow:0 12px 24px rgba(164,0,45,.2);transition:.25s}
+.primary:hover{transform:translateY(-3px);box-shadow:0 17px 30px rgba(164,0,45,.28)}
+.secondary{border:1px solid #edcbd5;background:#fff;color:#9d002b;transition:.25s}
+.secondary:hover{background:#fff0f4;transform:translateY(-2px)}
+.soft-card{background:rgba(255,255,255,.9);border:1px solid #f3e1e6;box-shadow:0 12px 35px rgba(100,0,30,.055);transition:.3s}
+.soft-card:hover{transform:translateY(-5px);box-shadow:0 20px 40px rgba(100,0,30,.11)}
+.field{width:100%;border:1px solid #ead5dc;border-radius:14px;background:#fff;padding:13px 15px;outline:none;transition:.2s;color:#28151b}
+.field:focus{border-color:#b00037;box-shadow:0 0 0 4px rgba(176,0,55,.08)}
+.section-kicker{color:#a4002d;font-weight:800;font-size:12px;letter-spacing:1.5px;text-transform:uppercase}
+.drop{animation:dropFloat 4s ease-in-out infinite}
+@keyframes dropFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-13px) rotate(4deg)}}
+@keyframes pulseRing{0%{transform:scale(.8);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+.ring:after{content:"";position:absolute;inset:-8px;border:1px solid #e7a3b6;border-radius:50%;animation:pulseRing 2.5s infinite}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.reveal.show{opacity:1;transform:translateY(0)}
+.blood-badge{background:linear-gradient(135deg,#950027,#e52c59);color:white;box-shadow:0 6px 15px #a4002d35}
+#request-modal{background:rgba(30,8,17,.62);backdrop-filter:blur(9px)}
+.status-message{font-size:14px;font-weight:700;text-align:center;margin-top:14px}
+footer a:hover{color:#fff}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.reveal{opacity:1;transform:none}}
+</style>
 </head>
 
-<body class="antialiased selection:bg-rose-200">
-
-  <div class="relative min-h-screen overflow-x-hidden flex flex-col">
-
-    <canvas id="particle-canvas"
-      class="fixed inset-0 w-full h-full pointer-events-none z-0"
-      aria-hidden="true"></canvas>
-
-    <div class="fixed -top-24 -left-24 w-96 h-96 rounded-full bg-rose-200/30 blur-3xl pointer-events-none z-0"></div>
-    <div class="fixed top-1/3 -right-24 w-96 h-96 rounded-full bg-pink-200/30 blur-3xl pointer-events-none z-0"></div>
-
-    <!-- HEADER -->
-    <header class="sticky top-0 z-40 glass-surface border-x-0 border-t-0">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
-
-        <a href="#" class="flex items-center gap-2">
-          <div class="w-10 h-10 rounded-full bg-[#A20027] text-white flex items-center justify-center shadow-md">
-            <span class="material-symbols-outlined text-2xl" style="font-variation-settings:'FILL' 1">water_drop</span>
-          </div>
-          <div>
-            <span class="font-bold text-xl block leading-none">LifeDrop</span>
-            <span class="text-xs text-[#A20027] font-bold block mt-1">रक्तदान जीवनदान</span>
-          </div>
-        </a>
-
-        <nav class="hidden md:flex items-center gap-7">
-          <a href="#donors-section" class="font-semibold text-sm hover:text-[#A20027]">रक्तदाते शोधा</a>
-          <a href="#register-section" class="font-semibold text-sm hover:text-[#A20027]">रक्तदाता नोंदणी</a>
-        </nav>
-
-        <button type="button" onclick="openRequestModal()" class="primary-btn text-sm">
-          <span class="material-symbols-outlined">emergency</span>
-          <span>रक्ताची विनंती करा</span>
-        </button>
-
-      </div>
-    </header>
-
-    <main class="relative z-10 flex-1">
-
-      <!-- HERO -->
-      <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-12">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-
-          <div class="lg:col-span-7 flex flex-col gap-6">
-
-            <div class="inline-flex items-center gap-2 glass-pill px-4 py-2 rounded-full w-fit">
-              <span class="material-symbols-outlined text-[#A20027]">water_drop</span>
-              <span class="text-xs sm:text-sm font-bold">महाराष्ट्र व भारतभर रक्तदाता मदत</span>
-            </div>
-
-            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl leading-tight font-bold">
-              रक्ताचा एक थेंब,<br>
-              वाचवू शकतो एकाचे संपूर्ण जीवन
-            </h1>
-
-            <p class="text-base sm:text-lg text-[#5B4040] max-w-2xl leading-relaxed">
-              रुग्णालयातील तात्काळ गरजेसाठी तुमच्या शहरातील उपलब्ध रक्तदात्यांशी थेट फोन किंवा WhatsApp द्वारे संपर्क साधा, किंवा स्वेच्छेने रक्तदाता म्हणून नोंदणी करा.
-            </p>
-
-            <div class="flex flex-wrap items-center gap-3">
-              <button type="button" onclick="openRequestModal()" class="primary-btn py-3.5">
-                <span class="material-symbols-outlined">bloodtype</span>
-                तात्काळ रक्त विनंती करा
-              </button>
-
-              <a href="#register-section" class="secondary-btn py-3.5">
-                <span class="material-symbols-outlined text-[#A20027]">volunteer_activism</span>
-                रक्तदाता म्हणून नोंदणी करा
-              </a>
-            </div>
-
-            <!-- STATS -->
-            <div class="grid grid-cols-3 gap-3 pt-3">
-
-              <article class="glass-surface rounded-2xl p-4">
-                <div class="flex items-center justify-between gap-1 mb-2">
-                  <span class="text-xs sm:text-sm font-semibold text-[#5B4040]">उपलब्ध रक्तदाते</span>
-                  <span class="material-symbols-outlined text-[#A20027]">group</span>
-                </div>
-                <p id="stat-donors" class="text-2xl sm:text-3xl font-bold tabular-nums">0</p>
-              </article>
-
-              <article class="glass-surface rounded-2xl p-4">
-                <div class="flex items-center justify-between gap-1 mb-2">
-                  <span class="text-xs sm:text-sm font-semibold text-[#5B4040]">रक्तगट</span>
-                  <span class="material-symbols-outlined text-[#A20027]">water_drop</span>
-                </div>
-                <p id="stat-groups" class="text-2xl sm:text-3xl font-bold tabular-nums">0</p>
-              </article>
-
-              <article class="glass-surface rounded-2xl p-4">
-                <div class="flex items-center justify-between gap-1 mb-2">
-                  <span class="text-xs sm:text-sm font-semibold text-[#5B4040]">रक्तविनंत्या</span>
-                  <span class="material-symbols-outlined text-teal-800">medical_services</span>
-                </div>
-                <p id="stat-requests" class="text-2xl sm:text-3xl font-bold tabular-nums">0</p>
-              </article>
-
-            </div>
-          </div>
-
-          <!-- ORIGINAL HERO IMAGE -->
-          <div class="lg:col-span-5">
-            <div class="relative glass-surface rounded-3xl p-3">
-              <div class="relative overflow-hidden rounded-2xl">
-                <img
-                  src="https://lh3.googleusercontent.com/aida/ALJJyrAwlzbyxEsqd-9NMQJB6jAilcPA5UtlV_0XMOc9CoWptGUsj_txsjQWk62Md3dyexQGdcDcAbvE8bdpqba9-oSTe4hiQC_W2wXAGdG2FaLcSZn-NfJHhTqDSYtIfyHu_SHghJXl9wZzpNfGmmt4tUbqfU4AB2ieoWhLvnd5ycski-P5roVVHq0-dr3RVSyp-gRUJ5jGhSG2TG91_k8AsYw5G2iPd1iT24WcT83jMB71GcbCH4o8NMA8ihCx"
-                  alt="भारतीय डॉक्टर आणि आनंदी रक्तदाता आधुनिक रुग्णालयात"
-                  class="w-full h-80 sm:h-96 object-cover"
-                  loading="eager">
-
-                <div class="absolute inset-x-0 bottom-0 p-5 bg-black/65 backdrop-blur-md text-white">
-                  <p class="font-bold text-lg">विश्वासार्ह व सुरक्षित रक्तदान सेवा</p>
-                  <p class="text-sm text-white/90">संपूर्ण भारतात थेट संपर्क सुविधा</p>
-                </div>
-              </div>
-
-              <div class="animate-drop absolute -top-4 -right-3 sm:-right-4 glass-surface rounded-2xl px-4 py-3 flex items-center gap-3 shadow-lg">
-                <div class="w-10 h-10 rounded-full bg-[#A20027] text-white flex items-center justify-center">
-                  <span class="material-symbols-outlined">water_drop</span>
-                </div>
-                <div>
-                  <p class="text-xs font-bold text-[#A20027]">२४x७ तात्काळ मदत</p>
-                  <p class="text-xs text-[#5B4040]">थेट कॉल व WhatsApp</p>
-                </div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      <!-- DONOR SEARCH -->
-      <section id="donors-section" class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
-          <div>
-            <h2 class="text-3xl font-bold">उपलब्ध रक्तदाते</h2>
-            <p class="text-[#5B4040] mt-2">रक्तगट आणि शहरानुसार जवळील रक्तदाते शोधा.</p>
-          </div>
-          <span class="glass-pill px-4 py-2 rounded-full text-sm font-bold text-[#A20027]">
-            <span class="material-symbols-outlined text-base">verified</span>
-            उपलब्ध रक्तदाता
-          </span>
-        </div>
-
-        <div class="glass-surface rounded-2xl p-4 sm:p-6 mb-7">
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
-
-            <div class="sm:col-span-4">
-              <label for="filter-group" class="block text-sm font-bold mb-2">रक्तगट निवडा</label>
-              <select id="filter-group" onchange="loadDonors()" class="form-control">
-                <option value="">सर्व रक्तगट</option>
-              </select>
-            </div>
-
-            <div class="sm:col-span-5">
-              <label for="filter-city" class="block text-sm font-bold mb-2">शहर शोधा</label>
-              <div class="relative">
-                <span class="material-symbols-outlined absolute left-3 top-3 text-[#5B4040]">location_on</span>
-                <input id="filter-city" type="text" oninput="loadDonors()" placeholder="उदा. पुणे, मुंबई, नाशिक" class="form-control pl-10">
-              </div>
-            </div>
-
-            <div class="sm:col-span-3">
-              <button type="button" onclick="loadDonors()" class="primary-btn w-full py-3">
-                <span class="material-symbols-outlined">search</span>
-                रक्तदाते शोधा
-              </button>
-            </div>
-
-          </div>
-        </div>
-
-        <div id="donors-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <div class="col-span-full text-center py-14">
-            <div class="text-4xl mb-3">🩸</div>
-            <p class="text-[#A20027] font-bold">रक्तदात्यांची माहिती लोड होत आहे...</p>
-          </div>
-        </div>
-
-      </section>
-
-      <!-- REGISTRATION -->
-      <section id="register-section" class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-          <div class="lg:col-span-5">
-            <div class="glass-surface rounded-2xl p-4 sm:p-5">
-
-              <!-- ORIGINAL SECOND IMAGE -->
-              <img
-                src="https://lh3.googleusercontent.com/aida/ALJJyrADb4Yws5x5dH6WNLxya82Cghd_vtIgkvDPy7MN6vntQxtHBicQNGSbnaa2uhBcpq5yDUZexRpQKmYCbGkpoMomiYXqyBdOE7cY-Ddx_PdJ5KwTl79T2IB2_Ko2TmJT7Y5MoRXpb2wDO7VTR7Yj46UbVWarWA0I1Iheyc5g2IjBAJwzywFVEsflY5wceswroN8JRRQDh8CddNSOD2nOMgh4F8lFFTvvmtGqt-2Op0nx4nOjOFB6v-mo6UZ9EX1-EXk"
-                alt="भारतीय रक्तदान शिबिरातील स्वयंसेवक आणि डॉक्टर"
-                class="w-full h-64 object-cover rounded-xl mb-5"
-                loading="lazy">
-
-              <h2 class="text-2xl font-bold mb-2">तुमचे रक्तदान, कोणाचे तरी जीवनदान</h2>
-
-              <p class="text-sm text-[#5B4040] leading-relaxed mb-5">
-                स्वेच्छेने रक्तदाता म्हणून नोंदणी करा. गरजू रुग्णांना योग्य वेळी रक्तदाता शोधण्यात मदत करा.
-              </p>
-
-              <ul class="space-y-3 border-t border-[#E3BDBD] pt-5 text-sm">
-                <li class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-[#A20027]">check_circle</span>
-                  वय १८ ते ६५ वर्षे दरम्यान असावे
-                </li>
-                <li class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-[#A20027]">check_circle</span>
-                  रक्तदानासाठी वैद्यकीय पात्रता आवश्यक
-                </li>
-                <li class="flex items-center gap-2">
-                  <span class="material-symbols-outlined text-[#A20027]">check_circle</span>
-                  संपर्क माहिती देण्यापूर्वी संमती आवश्यक
-                </li>
-              </ul>
-
-              <p class="text-xs text-[#5B4040] mt-4">
-                अंतिम रक्तदान पात्रता डॉक्टर किंवा रक्तपेढीतील वैद्यकीय कर्मचाऱ्यांकडून तपासली जाते.
-              </p>
-
-            </div>
-          </div>
-
-          <div class="lg:col-span-7">
-            <div class="glass-surface rounded-2xl p-5 sm:p-8">
-
-              <div class="mb-7">
-                <h2 class="text-2xl sm:text-3xl font-bold">रक्तदाता म्हणून नोंदणी करा</h2>
-                <p class="text-sm text-[#5B4040] mt-2">तुमची माहिती भरा जेणेकरून गरजूंना मदत मिळेल.</p>
-              </div>
-
-              <form id="donor-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-                <label class="sm:col-span-2">
-                  <span class="block text-sm font-bold mb-2">संपूर्ण नाव</span>
-                  <input type="text" name="full_name" required maxlength="100" placeholder="उदा. संदीप पाटील" class="form-control">
-                </label>
-
-                <label>
-                  <span class="block text-sm font-bold mb-2">रक्तगट</span>
-                  <select id="donor-blood-group" name="blood_group" required class="form-control">
-                    <option value="">रक्तगट निवडा</option>
-                  </select>
-                </label>
-
-                <label>
-                  <span class="block text-sm font-bold mb-2">वय (वर्षे)</span>
-                  <input type="number" name="age" min="18" max="65" required placeholder="उदा. २५" class="form-control">
-                </label>
-
-                <label>
-                  <span class="block text-sm font-bold mb-2">लिंग</span>
-                  <select name="gender" required class="form-control">
-                    <option value="Male">पुरुष</option>
-                    <option value="Female">महिला</option>
-                    <option value="Other">इतर</option>
-                  </select>
-                </label>
-
-                <label>
-                  <span class="block text-sm font-bold mb-2">शहर</span>
-                  <input type="text" name="city" required maxlength="100" placeholder="उदा. पुणे" class="form-control">
-                </label>
-
-                <label class="sm:col-span-2">
-                  <span class="block text-sm font-bold mb-2">मोबाईल नंबर (WhatsApp)</span>
-                  <input type="tel" name="mobile_number" required inputmode="numeric" pattern="[0-9+\-\s]{10,15}" maxlength="15" placeholder="उदा. 9876543210" class="form-control">
-                </label>
-
-                <label class="sm:col-span-2">
-                  <span class="block text-sm font-bold mb-2">परिसर / जवळचे ठिकाण (ऐच्छिक)</span>
-                  <textarea name="address" rows="2" maxlength="250" placeholder="तुमचा परिसर किंवा जवळचे ठिकाण" class="form-control"></textarea>
-                </label>
-
-                <div class="sm:col-span-2">
-                  <label class="flex items-start gap-3 text-sm text-[#5B4040]">
-                    <input type="checkbox" id="donor-consent" required class="mt-1 rounded border-rose-300 text-[#A20027] focus:ring-[#A20027]">
-                    <span>मी दिलेली माहिती रक्तदाता शोधण्यासाठी वापरण्यास संमती देतो/देते. माझा संपर्क क्रमांक इतरांना दिसू शकतो याची मला जाणीव आहे.</span>
-                  </label>
-                </div>
-
-                <div class="sm:col-span-2 pt-2">
-                  <button type="submit" class="primary-btn w-full py-3.5">
-                    ❤️ रक्तदाता म्हणून नोंदणी करा
-                  </button>
-                  <p id="donor-msg" class="status-message hidden"></p>
-                </div>
-
-              </form>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="relative z-10 glass-surface border-x-0 border-b-0 py-7 mt-8">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#5B4040]">
-        <div class="flex items-center gap-2">
-          <span class="material-symbols-outlined text-[#A20027]">water_drop</span>
-          <span class="font-bold text-[#271718]">LifeDrop — रक्तदान जीवनदान</span>
-        </div>
-        <p>स्वेच्छा रक्तदान मोहीम • महाराष्ट्र, भारत</p>
-      </div>
-    </footer>
-
-  </div>
-
-  <!-- BLOOD REQUEST MODAL -->
-  <div id="request-modal"
-    class="hidden fixed inset-0 z-50 items-center justify-center p-4"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="request-modal-title">
-
-    <div class="glass-surface bg-white/95 rounded-2xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative max-h-[90vh] overflow-y-auto">
-
-      <div class="flex items-start justify-between gap-4 mb-6">
-        <div>
-          <h2 id="request-modal-title" class="text-2xl font-bold">तात्काळ रक्ताची विनंती</h2>
-          <p class="text-sm text-[#5B4040] mt-2">रुग्णाची आवश्यक माहिती भरा.</p>
-        </div>
-
-        <button type="button" onclick="closeRequestModal()" aria-label="Close modal"
-          class="w-10 h-10 rounded-full bg-rose-50 hover:bg-rose-100 flex items-center justify-center">
-          <span class="material-symbols-outlined">close</span>
-        </button>
-      </div>
-
-      <form id="request-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-
-        <label class="sm:col-span-2">
-          <span class="block text-sm font-bold mb-2">रुग्णाचे नाव</span>
-          <input type="text" name="patient_name" required maxlength="100" placeholder="उदा. रमेश जाधव" class="form-control">
-        </label>
-
-        <label>
-          <span class="block text-sm font-bold mb-2">आवश्यक रक्तगट</span>
-          <select id="req-blood-group" name="blood_group" required class="form-control">
-            <option value="">रक्तगट निवडा</option>
-          </select>
-        </label>
-
-        <label>
-          <span class="block text-sm font-bold mb-2">शहर</span>
-          <input type="text" name="city" required maxlength="100" placeholder="उदा. पुणे" class="form-control">
-        </label>
-
-        <label class="sm:col-span-2">
-          <span class="block text-sm font-bold mb-2">रुग्णालयाचे नाव</span>
-          <input type="text" name="hospital_name" required maxlength="150" placeholder="उदा. सिव्हिल हॉस्पिटल" class="form-control">
-        </label>
-
-        <label class="sm:col-span-2">
-          <span class="block text-sm font-bold mb-2">संपर्क मोबाईल नंबर</span>
-          <input type="tel" name="contact_number" required inputmode="numeric" pattern="[0-9+\-\s]{10,15}" maxlength="15" placeholder="उदा. 9823012345" class="form-control">
-        </label>
-
-        <div class="sm:col-span-2">
-          <button type="submit" class="primary-btn w-full py-3">
-            रक्ताची विनंती सबमिट करा
-          </button>
-          <p id="req-msg" class="status-message hidden"></p>
-        </div>
-
-      </form>
+<body>
+<div class="fixed inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
+ <div class="absolute -top-32 -left-24 w-96 h-96 rounded-full bg-rose-200/30 blur-3xl"></div>
+ <div class="absolute top-1/2 -right-32 w-96 h-96 rounded-full bg-pink-200/30 blur-3xl"></div>
+</div>
+
+<header class="nav-glass sticky top-0 z-40">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 h-[76px] flex items-center justify-between gap-3">
+  <a href="#" class="flex items-center gap-3">
+   <div class="w-11 h-11 rounded-2xl primary flex items-center justify-center">
+    <span class="material-symbols-outlined text-2xl">water_drop</span>
+   </div>
+   <div>
+    <div class="font-extrabold text-xl tracking-tight">LifeDrop</div>
+    <div class="text-[11px] font-bold text-rose-700">रक्तदान • जीवनदान</div>
+   </div>
+  </a>
+  <nav class="hidden md:flex items-center gap-8 text-sm font-bold text-slate-600">
+   <a href="#donors-section" class="hover:text-rose-700">रक्तदाते शोधा</a>
+   <a href="#register-section" class="hover:text-rose-700">रक्तदाता बना</a>
+   <a href="#about" class="hover:text-rose-700">आमच्याबद्दल</a>
+  </nav>
+  <button onclick="openRequestModal()" class="primary rounded-xl px-4 sm:px-5 py-3 text-xs sm:text-sm font-extrabold">
+   <span class="material-symbols-outlined text-lg">emergency</span>
+   <span class="hidden sm:inline ml-1">रक्ताची विनंती</span>
+   <span class="sm:hidden ml-1">विनंती</span>
+  </button>
+ </div>
+</header>
+
+<main class="relative z-10">
+
+<!-- HERO -->
+<section class="hero-bg">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-16">
+  <div class="grid lg:grid-cols-2 gap-12 items-center">
+   <div class="reveal">
+    <div class="inline-flex items-center gap-2 bg-white border border-rose-100 rounded-full px-4 py-2 shadow-sm mb-7">
+     <span class="relative flex h-2.5 w-2.5"><span class="absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-70 animate-ping"></span><span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600"></span></span>
+     <span class="text-xs sm:text-sm font-bold text-rose-800">महाराष्ट्रातील रक्तदाता मदत मंच</span>
     </div>
+    <h1 class="hero-title text-4xl sm:text-5xl lg:text-[62px] font-extrabold leading-[1.2]">
+     माणुसकीचा एक थेंब,<br><span class="gradient-text">जीवनाला नवी आशा.</span>
+    </h1>
+    <p class="text-slate-600 leading-8 text-base sm:text-lg mt-6 max-w-xl">
+     रक्ताची गरज असताना योग्य रक्तदाता शोधणे सोपे व्हावे, यासाठी LifeDrop. उपलब्ध रक्तदाते शोधा किंवा स्वेच्छेने रक्तदाता म्हणून नोंदणी करा.
+    </p>
+    <div class="flex flex-wrap gap-3 mt-8">
+     <button onclick="openRequestModal()" class="primary rounded-xl px-6 py-4 font-extrabold">
+      <span class="material-symbols-outlined mr-2">bloodtype</span>रक्ताची विनंती करा
+     </button>
+     <a href="#donors-section" class="secondary rounded-xl px-6 py-4 font-extrabold">
+      <span class="material-symbols-outlined mr-2">search</span>रक्तदाता शोधा
+     </a>
+    </div>
+    <div class="flex items-center gap-4 mt-9 text-xs text-slate-500 font-semibold">
+     <span class="flex items-center gap-1"><span class="material-symbols-outlined text-emerald-600">verified_user</span> जबाबदार माहिती</span>
+     <span class="w-1 h-1 rounded-full bg-rose-300"></span>
+     <span class="flex items-center gap-1"><span class="material-symbols-outlined text-rose-600">favorite</span> स्वेच्छा रक्तदान</span>
+    </div>
+   </div>
+
+   <div class="relative reveal">
+    <div class="absolute -inset-5 rounded-[40px] bg-gradient-to-br from-rose-200/70 to-pink-100/40 blur-2xl"></div>
+    <div class="relative glass rounded-[30px] p-3 sm:p-4">
+     <div class="relative overflow-hidden rounded-[23px]">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrAwlzbyxEsqd-9NMQJB6jAilcPA5UtlV_0XMOc9CoWptGUsj_txsjQWk62Md3dyexQGdcDcAbvE8bdpqba9-oSTe4hiQC_W2wXAGdG2FaLcSZn-NfJHhTqDSYtIfyHu_SHghJXl9wZzpNfGmmt4tUbqfU4AB2ieoWhLvnd5ycski-P5roVVHq0-dr3RVSyp-gRUJ5jGhSG2TG91_k8AsYw5G2iPd1iT24WcT83jMB71GcbCH4o8NMA8ihCx" alt="भारतीय डॉक्टर आणि रक्तदाता" class="w-full h-[330px] sm:h-[440px] object-cover">
+      <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent"></div>
+      <div class="absolute bottom-0 left-0 right-0 p-6 text-white">
+       <div class="text-xs font-bold tracking-widest text-rose-200 mb-2">LIFEDROP • HUMANITY FIRST</div>
+       <div class="text-2xl font-extrabold">रक्तदान हीच खरी माणुसकी.</div>
+       <div class="text-sm text-white/80 mt-1">तुमचा छोटासा निर्णय, कोणासाठी तरी मोठी आशा.</div>
+      </div>
+     </div>
+    </div>
+    <div class="drop absolute -top-5 -right-3 sm:-right-7 glass rounded-2xl p-4 flex items-center gap-3">
+     <div class="ring relative w-12 h-12 rounded-full bg-rose-100 flex items-center justify-center">
+      <span class="material-symbols-outlined text-rose-700 text-3xl">water_drop</span>
+     </div>
+     <div><div class="font-extrabold text-rose-800">LifeDrop</div><div class="text-xs text-slate-500">रक्तदाता मदत मंच</div></div>
+    </div>
+    <div class="absolute -bottom-5 -left-3 sm:-left-7 glass rounded-2xl px-4 py-3">
+     <div class="flex items-center gap-2"><span class="material-symbols-outlined text-emerald-600">volunteer_activism</span><span class="text-sm font-extrabold">स्वेच्छा रक्तदान</span></div>
+     <div class="text-xs text-slate-500 mt-1">मदतीचा हात पुढे करा</div>
+    </div>
+   </div>
   </div>
+ </div>
+</section>
 
-  <!-- PARTICLE ANIMATION -->
-  <script>
-    (() => {
-      const canvas = document.getElementById('particle-canvas');
-      if (!canvas) return;
+<!-- STATS -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 -mt-2 relative z-10">
+ <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+  <article class="soft-card rounded-2xl p-6 reveal">
+   <div class="flex justify-between items-center"><div class="text-sm font-bold text-slate-500">उपलब्ध रक्तदाते</div><span class="material-symbols-outlined text-rose-700 text-2xl">groups</span></div>
+   <div id="stat-donors" class="text-4xl font-extrabold mt-3">0</div>
+   <div class="text-xs text-slate-400 mt-2">नोंदणीकृत उपलब्ध रक्तदाते</div>
+  </article>
+  <article class="soft-card rounded-2xl p-6 reveal">
+   <div class="flex justify-between items-center"><div class="text-sm font-bold text-slate-500">रक्तगट</div><span class="material-symbols-outlined text-rose-700 text-2xl">water_drop</span></div>
+   <div id="stat-groups" class="text-4xl font-extrabold mt-3">0</div>
+   <div class="text-xs text-slate-400 mt-2">नोंदणीकृत रक्तगट</div>
+  </article>
+  <article class="soft-card rounded-2xl p-6 reveal">
+   <div class="flex justify-between items-center"><div class="text-sm font-bold text-slate-500">रक्तविनंत्या</div><span class="material-symbols-outlined text-rose-700 text-2xl">medical_services</span></div>
+   <div id="stat-requests" class="text-4xl font-extrabold mt-3">0</div>
+   <div class="text-xs text-slate-400 mt-2">नोंदवलेल्या विनंत्या</div>
+  </article>
+ </div>
+</section>
 
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+<!-- DONOR SEARCH -->
+<section id="donors-section" class="max-w-7xl mx-auto px-4 sm:px-6 py-20">
+ <div class="text-center mb-10 reveal">
+  <div class="section-kicker mb-3">FIND A DONOR</div>
+  <h2 class="text-3xl sm:text-4xl font-extrabold">रक्तदाता <span class="gradient-text">शोधा</span></h2>
+  <p class="text-slate-500 mt-3">रक्तगट आणि शहर निवडून उपलब्ध रक्तदात्यांची माहिती शोधा.</p>
+ </div>
+ <div class="glass rounded-3xl p-5 sm:p-7 mb-8 reveal">
+  <div class="grid md:grid-cols-12 gap-4 items-end">
+   <div class="md:col-span-4">
+    <label for="filter-group" class="block text-sm font-extrabold mb-2">रक्तगट</label>
+    <select id="filter-group" onchange="loadDonors()" class="field">
+     <option value="">सर्व रक्तगट</option>
+    </select>
+   </div>
+   <div class="md:col-span-5">
+    <label for="filter-city" class="block text-sm font-extrabold mb-2">शहर / परिसर</label>
+    <input id="filter-city" type="text" oninput="loadDonors()" placeholder="शहराचे नाव लिहा..." class="field">
+   </div>
+   <div class="md:col-span-3">
+    <button type="button" onclick="loadDonors()" class="primary w-full rounded-xl py-3.5 font-extrabold">
+     <span class="material-symbols-outlined mr-1">search</span> शोधा
+    </button>
+   </div>
+  </div>
+ </div>
+ <div id="donors-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+  <div class="col-span-full text-center py-16 soft-card rounded-2xl">
+   <span class="text-4xl">🩸</span><p class="text-rose-800 font-bold mt-3">रक्तदात्यांची माहिती लोड होत आहे...</p>
+  </div>
+ </div>
+</section>
 
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+<!-- REGISTRATION -->
+<section id="register-section" class="bg-[#fff0f4] border-y border-rose-100">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 py-20">
+  <div class="grid lg:grid-cols-2 gap-10 items-center">
+   <div class="reveal">
+    <div class="section-kicker mb-3">BECOME A DONOR</div>
+    <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight">तुमची नोंदणी,<br><span class="gradient-text">कोणासाठी तरी आशेचा किरण.</span></h2>
+    <p class="text-slate-600 leading-8 mt-5">स्वेच्छेने रक्तदाता म्हणून नोंदणी करा. गरजेच्या वेळी तुमच्या शहरातील रुग्णांना रक्तदाता शोधण्यात मदत होऊ शकते.</p>
+    <div class="relative mt-8 rounded-3xl overflow-hidden shadow-xl">
+     <img src="https://lh3.googleusercontent.com/aida/ALJJyrADb4Yws5x5dH6WNLxya82Cghd_vtIgkvDPy7MN6vntQxtHBicQNGSbnaa2uhBcpq5yDUZexRpQKmYCbGkpoMomiYXqyBdOE7cY-Ddx_PdJ5KwTl79T2IB2_Ko2TmJT7Y5MoRXpb2wDO7VTR7Yj46UbVWarWA0I1Iheyc5g2IjBAJwzywFVEsflY5wceswroN8JRRQDh8CddNSOD2nOMgh4F8lFFTvvmtGqt-2Op0nx4nOjOFB6v-mo6UZ9EX1-EXk" alt="भारतीय रक्तदान शिबिरातील स्वयंसेवक" class="w-full h-64 object-cover">
+     <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+     <div class="absolute bottom-5 left-5 text-white font-extrabold text-xl">मदतीसाठी पुढे या.</div>
+    </div>
+    <div class="mt-6 flex gap-3 text-sm text-slate-600"><span class="material-symbols-outlined text-rose-700">health_and_safety</span><span>रक्तदानाची अंतिम पात्रता डॉक्टर किंवा रक्तपेढीतील वैद्यकीय कर्मचाऱ्यांकडून तपासली जाते.</span></div>
+   </div>
 
-      let width = 0;
-      let height = 0;
-      const particles = [];
-      const count = 26;
+   <div class="glass rounded-3xl p-6 sm:p-9 reveal">
+    <div class="mb-7">
+     <div class="inline-flex items-center gap-2 text-rose-800 bg-rose-50 rounded-full px-3 py-1.5 text-xs font-extrabold mb-4"><span class="material-symbols-outlined text-base">favorite</span> DONOR REGISTRATION</div>
+     <h3 class="text-2xl font-extrabold">रक्तदाता नोंदणी</h3>
+     <p class="text-sm text-slate-500 mt-2">कृपया योग्य माहिती भरा.</p>
+    </div>
+    <form id="donor-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+     <label class="sm:col-span-2"><span class="block text-sm font-bold mb-2">संपूर्ण नाव</span><input type="text" name="full_name" required maxlength="100" placeholder="तुमचे पूर्ण नाव" class="field"></label>
+     <label><span class="block text-sm font-bold mb-2">रक्तगट</span><select id="donor-blood-group" name="blood_group" required class="field"><option value="">रक्तगट निवडा</option></select></label>
+     <label><span class="block text-sm font-bold mb-2">वय</span><input type="number" name="age" min="18" max="65" required placeholder="वय" class="field"></label>
+     <label><span class="block text-sm font-bold mb-2">लिंग</span><select name="gender" required class="field"><option value="Male">पुरुष</option><option value="Female">महिला</option><option value="Other">इतर</option></select></label>
+     <label><span class="block text-sm font-bold mb-2">शहर</span><input type="text" name="city" required maxlength="100" placeholder="तुमचे शहर" class="field"></label>
+     <label class="sm:col-span-2"><span class="block text-sm font-bold mb-2">मोबाईल नंबर (WhatsApp)</span><input type="tel" name="mobile_number" required inputmode="numeric" pattern="[0-9+\-\s]{10,15}" maxlength="15" placeholder="मोबाईल नंबर" class="field"></label>
+     <label class="sm:col-span-2"><span class="block text-sm font-bold mb-2">परिसर / जवळचे ठिकाण (ऐच्छिक)</span><textarea name="address" rows="2" maxlength="250" placeholder="परिसर किंवा जवळचे ठिकाण" class="field"></textarea></label>
+     <div class="sm:col-span-2">
+      <label class="flex items-start gap-3 text-xs leading-6 text-slate-600"><input type="checkbox" id="donor-consent" required class="mt-1 rounded text-rose-700 focus:ring-rose-600"><span>मी दिलेली माहिती रक्तदाता शोधण्यासाठी वापरण्यास संमती देतो/देते. माझा संपर्क क्रमांक इतरांना दिसू शकतो याची मला जाणीव आहे.</span></label>
+     </div>
+     <div class="sm:col-span-2 pt-2">
+      <button type="submit" class="primary w-full rounded-xl py-4 font-extrabold"><span class="material-symbols-outlined mr-2">volunteer_activism</span>रक्तदाता म्हणून नोंदणी करा</button>
+      <p id="donor-msg" class="status-message hidden"></p>
+     </div>
+    </form>
+   </div>
+  </div>
+ </div>
+</section>
 
-      function resizeCanvas() {
-        const ratio = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = width * ratio;
-        canvas.height = height * ratio;
-        canvas.style.width = width + 'px';
-        canvas.style.height = height + 'px';
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      }
+<!-- ABOUT -->
+<section id="about" class="max-w-7xl mx-auto px-4 sm:px-6 py-20">
+ <div class="glass rounded-3xl p-8 sm:p-12 text-center reveal">
+  <div class="w-14 h-14 rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center mx-auto mb-5"><span class="material-symbols-outlined text-3xl">volunteer_activism</span></div>
+  <div class="section-kicker mb-3">OUR PURPOSE</div>
+  <h2 class="text-3xl font-extrabold">रक्तदान ही सामाजिक जबाबदारी</h2>
+  <p class="max-w-3xl mx-auto text-slate-600 leading-8 mt-4">LifeDrop चा उद्देश रक्तदाता आणि गरजू व्यक्तींमधील संपर्क सुलभ करणे हा आहे. रक्ताची उपलब्धता, रक्तगटाची जुळवणी आणि रक्तदानाची पात्रता याबाबत अंतिम निर्णय संबंधित रक्तपेढी व वैद्यकीय तज्ज्ञ घेतात.</p>
+ </div>
+</section>
+</main>
 
-      resizeCanvas();
+<footer class="bg-[#251018] text-white relative z-10">
+ <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+  <div class="grid sm:grid-cols-2 gap-8 items-center">
+   <div>
+    <div class="flex items-center gap-3"><div class="w-11 h-11 rounded-xl bg-rose-700 flex items-center justify-center"><span class="material-symbols-outlined text-2xl">water_drop</span></div><div><div class="text-xl font-extrabold">LifeDrop</div><div class="text-xs text-rose-200">रक्तदान • जीवनदान</div></div></div>
+    <p class="text-sm text-white/60 leading-7 mt-4 max-w-md">रक्तदाता शोधणे आणि स्वेच्छा रक्तदाता नोंदणीसाठी तयार केलेला मदत मंच.</p>
+   </div>
+   <div class="sm:text-right">
+    <div class="font-extrabold mb-3">महत्त्वाचे विभाग</div>
+    <div class="flex sm:justify-end flex-wrap gap-5 text-sm text-white/70"><a href="#donors-section">रक्तदाते शोधा</a><a href="#register-section">नोंदणी</a><a href="#about">आमच्याबद्दल</a></div>
+   </div>
+  </div>
+  <div class="border-t border-white/10 mt-9 pt-6 flex flex-col sm:flex-row justify-between gap-3 text-xs text-white/50">
+   <p>© <span id="year"></span> LifeDrop. सर्व हक्क राखीव.</p>
+   <p>Powered by Supabase &amp; GitHub Pages</p>
+  </div>
+ </div>
+</footer>
 
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: 4 + Math.random() * 8,
-          vy: -(0.2 + Math.random() * 0.4),
-          vx: (Math.random() - 0.5) * 0.2,
-          alpha: 0.06 + Math.random() * 0.12,
-          drop: i % 3 === 0
-        });
-      }
+<!-- REQUEST MODAL -->
+<div id="request-modal" class="hidden fixed inset-0 z-50 items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="request-modal-title">
+ <div class="glass bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full shadow-2xl relative max-h-[90vh] overflow-y-auto">
+  <div class="flex justify-between items-start gap-4 mb-6">
+   <div><div class="section-kicker mb-2">BLOOD REQUEST</div><h2 id="request-modal-title" class="text-2xl font-extrabold">रक्ताची विनंती</h2><p class="text-sm text-slate-500 mt-2">खालील माहिती काळजीपूर्वक भरा.</p></div>
+   <button type="button" onclick="closeRequestModal()" aria-label="बंद करा" class="w-10 h-10 rounded-full bg-rose-50 text-rose-800 hover:bg-rose-100"><span class="material-symbols-outlined">close</span></button>
+  </div>
+  <form id="request-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+   <label class="sm:col-span-2"><span class="block text-sm font-bold mb-2">रुग्णाचे नाव</span><input type="text" name="patient_name" required maxlength="100" placeholder="रुग्णाचे नाव" class="field"></label>
+   <label><span class="block text-sm font-bold mb-2">आवश्यक रक्तगट</span><select id="req-blood-group" name="blood_group" required class="field"><option value="">रक्तगट निवडा</option></select></label>
+   <label><span class="block text-sm font-bold mb-2">शहर</span><input type="text" name="city" required maxlength="100" placeholder="शहर" class="field"></label>
+   <label class="sm:col-span-2"><span class="block text-sm font-bold mb-2">रुग्णालयाचे नाव</span><input type="text" name="hospital_name" required maxlength="150" placeholder="रुग्णालयाचे नाव" class="field"></label>
+   <label class="sm:col-span-2"><span class="block text-sm font-bold mb-2">संपर्क मोबाईल नंबर</span><input type="tel" name="contact_number" required inputmode="numeric" pattern="[0-9+\-\s]{10,15}" maxlength="15" placeholder="मोबाईल नंबर" class="field"></label>
+   <div class="sm:col-span-2"><button type="submit" class="primary w-full rounded-xl py-4 font-extrabold">रक्ताची विनंती सबमिट करा</button><p id="req-msg" class="status-message hidden"></p></div>
+  </form>
+ </div>
+</div>
 
-      function drawDrop(x, y, r, alpha) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.beginPath();
-        ctx.moveTo(0, -r * 1.4);
-        ctx.bezierCurveTo(r * .9, -r * .3, r, r * .6, 0, r);
-        ctx.bezierCurveTo(-r, r * .6, -r * .9, -r * .3, 0, -r * 1.4);
-        ctx.fillStyle = `rgba(200,30,58,${alpha})`;
-        ctx.fill();
-        ctx.restore();
-      }
+<script>
+function openRequestModal(){const m=document.getElementById('request-modal');if(!m)return;m.classList.remove('hidden');m.classList.add('flex');document.body.style.overflow='hidden';const i=m.querySelector('input');if(i)setTimeout(()=>i.focus(),100)}
+function closeRequestModal(){const m=document.getElementById('request-modal');if(!m)return;m.classList.add('hidden');m.classList.remove('flex');document.body.style.overflow=''}
+document.getElementById('request-modal').addEventListener('click',function(e){if(e.target===this)closeRequestModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeRequestModal()});
+document.getElementById('year').textContent=new Date().getFullYear();
+const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('show');revealObserver.unobserve(entry.target)}}),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>revealObserver.observe(el));
+window.observeReveal=()=>document.querySelectorAll('#donors-grid .donor-card').forEach(el=>{el.classList.add('reveal');el.classList.add('show')});
+</script>
 
-      function tick() {
-        ctx.clearRect(0, 0, width, height);
-
-        for (const p of particles) {
-          p.y += p.vy;
-          p.x += p.vx;
-
-          if (p.y < -30) {
-            p.y = height + 30;
-            p.x = Math.random() * width;
-          }
-
-          if (p.drop) {
-            drawDrop(p.x, p.y, p.r, p.alpha);
-          } else {
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(162,0,39,${p.alpha * .7})`;
-            ctx.fill();
-          }
-        }
-
-        requestAnimationFrame(tick);
-      }
-
-      window.addEventListener('resize', resizeCanvas, { passive: true });
-      tick();
-    })();
-  </script>
-
-  <!-- MODAL CONTROLS -->
-  <script>
-    function openRequestModal() {
-      const modal = document.getElementById('request-modal');
-      if (!modal) return;
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.body.style.overflow = 'hidden';
-
-      const firstInput = modal.querySelector('input');
-      if (firstInput) setTimeout(() => firstInput.focus(), 100);
-    }
-
-    function closeRequestModal() {
-      const modal = document.getElementById('request-modal');
-      if (!modal) return;
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      document.body.style.overflow = '';
-    }
-
-    document.getElementById('request-modal').addEventListener('click', function(e) {
-      if (e.target === this) closeRequestModal();
-    });
-
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') closeRequestModal();
-    });
-  </script>
-
-  <!-- SUPABASE + PROJECT FILES -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js"></script>
-  <script src="app.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
