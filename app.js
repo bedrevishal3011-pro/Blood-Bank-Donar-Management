@@ -4,22 +4,20 @@
    Supabase Connected Version
 ========================================== */
 
-'use strict';
-
 const SUPABASE_URL = "https://itiaowndqjxkjmtutngx.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXMiLCJyZWYiOiJpdGlhb3duZHFqeGtqbXR1dG5neCIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk3NjcxNDQzLCJleHAiOjIxMTMyNDI0NDN9.wvng0kYHT0KOoSBOAEVe2dtX-9j-wHnXlwtd3a_GtEs";
 
-/* Supabase connection */
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml0aWFvd25kcWp4a2ptdXRuZ3giLCJyb2xlIjoiYW5vbiIsImlhdCI6MTc5NzY3MTQ0MywiZXhwIjoyMTEzMjQ3NDQzfQ.wvng0kYHT0KOoSBOAEVe2dtX-9j-wHnXlwtd3a_GtEs";
+
 if (!window.supabase) {
-  console.error("Supabase CDN load झाले नाही.");
-  alert("Database connection load झाले नाही. Page refresh करा.");
-  throw new Error("Supabase library missing");
+    throw new Error("Supabase CDN not loaded!");
 }
 
 const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_ANON_KEY
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
 );
+
+console.log("LifeDrop Supabase Connected!");
 
 /* Helper functions */
 function escapeHTML(value) {
