@@ -1,488 +1,428 @@
 
 /* ==========================================
-   LIFEDROP - BLOOD DONOR MANAGEMENT
-   Supabase Backend - Existing schema preserved
+   LifeDrop - Blood Bank & Donor Management
+   Supabase Connected Version
 ========================================== */
 
 'use strict';
 
+const SUPABASE_URL = "https://itiaowndqjxkjmtutngx.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXMiLCJyZWYiOiJpdGlhb3duZHFqeGtqbXR1dG5neCIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzk3NjcxNDQzLCJleHAiOjIxMTMyNDI0NDN9.wvng0kYHT0KOoSBOAEVe2dtX-9j-wHnXlwtd3a_GtEs";
 
-// HTML escape for database values
+/* Supabase connection */
+if (!window.supabase) {
+  console.error("Supabase CDN load झाले नाही.");
+  alert("Database connection load झाले नाही. Page refresh करा.");
+  throw new Error("Supabase library missing");
+}
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_ANON_KEY
+);
+
+/* Helper functions */
 function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
     '&': '&amp;',
     '<': '&lt;',
     '>': '&gt;',
     '"': '&quot;',
     "'": '&#39;'
-  })[char]);
+  })[c]);
 }
 
-// Mobile number formatting
-function getPhoneNumber(value) {
+function digits(value) {
   return String(value || '').replace(/\D/g, '');
 }
 
-function getWhatsAppNumber(value) {
-  let number = getPhoneNumber(value);
-
-  if (number.length === 10) {
-    number = '91' + number;
-  }
-
-  return number;
+function titleCaseName(value) {
+  return String(value || '').trim().toLowerCase()
+    .replace(/(^|\s)([a-z])/g, (m, a, b) => a + b.toUpperCase());
 }
 
-// ==========================================
-// LOAD BLOOD GROUPS
-// ==========================================
+function showMessage(element, message, success) {
+  if (!element) return;
+  element.className = 'status-message ' +
+    (success ? 'text-emerald-700' : 'text-rose-700');
+  element.textContent = message;
+  element.classList.remove('hidden');
+}
+
+function toast(message) {
+  if (typeof window.showLifeDropToast === 'function') {
+    window.showLifeDropToast(message);
+  } else {
+    console.log(message);
+  }
+}
+
+function setBusy(button, busy, label) {
+  if (!button) return;
+  if (busy) {
+    button.dataset.oldText = button.textContent;
+    button.disabled = true;
+    button.textContent = label;
+  } else {
+    button.disabled = false;
+    button.textContent = button.dataset.oldText || label;
+  }
+}
+
+/* ==========================================
+   LOAD BLOOD GROUPS
+========================================== */
 
 async function loadBloodGroups() {
   const { data, error } = await db
-    .from("blood_groups")
-    .select("group_name")
-    .order("group_name");
+    .from('blood_groups')
+    .select('group_name')
+    .order('group_name');
 
-  if (error || !data) {
-    console.error("Blood groups error:", error);
+  if (error) {
+    console.error('Blood Groups Error:', error);
+    toast('रक्तगट लोड झाले नाहीत.');
     return;
   }
 
-  const selects = [
-    "filter-group",
-    "donor-blood-group",
-    "req-blood-group"
-  ];
+  ['filter-group', 'donor-blood-group', 'req-blood-group']
+    .forEach(id => {
+      const select = document.getElementById(id);
+      if (!select) return;
 
-  selects.forEach(id => {
-    const el = document.getElementById(id);
+      const firstOption = select.options[0]?.cloneNode(true);
+      select.replaceChildren();
 
-    if (!el) return;
+      if (firstOption) select.appendChild(firstOption);
 
-    // Keep existing first option
-    el.querySelectorAll('option:not(:first-child)')
-      .forEach(option => option.remove());
-
-    data.forEach(bg => {
-      const opt = document.createElement("option");
-
-      opt.value = bg.group_name;
-      opt.textContent = bg.group_name;
-
-      el.appendChild(opt);
+      (data || []).forEach(row => {
+        const option = document.createElement('option');
+        option.value = row.group_name;
+        option.textContent = row.group_name;
+        select.appendChild(option);
+      });
     });
-  });
 
-  const groupStat = document.getElementById("stat-groups");
-
-  if (groupStat) {
-    groupStat.textContent = data.length;
-  }
+  const stat = document.getElementById('stat-groups');
+  if (stat) stat.textContent = (data || []).length;
 }
 
-// ==========================================
-// LOAD AVAILABLE DONORS
-// ==========================================
+/* ==========================================
+   LOAD DONORS
+========================================== */
 
 async function loadDonors() {
-
-  const grid = document.getElementById("donors-grid");
-
+  const grid = document.getElementById('donors-grid');
   if (!grid) return;
 
-  const group = document.getElementById("filter-group").value;
-  const city = document.getElementById("filter-city").value.trim();
+  const group = document.getElementById('filter-group')?.value || '';
+  const city = document.getElementById('filter-city')?.value.trim() || '';
 
   grid.innerHTML = `
-    <div class="col-span-full text-center py-14">
-      <div class="text-4xl animate-pulse mb-3">🩸</div>
-      <p class="text-rose-600 font-bold">
-        रक्तदात्यांची माहिती शोधत आहोत...
-      </p>
-    </div>
-  `;
+    <div class="col-span-full text-center py-12">
+      🩸 रक्तदात्यांची माहिती शोधत आहोत...
+    </div>`;
 
   let query = db
-    .from("donors")
-    .select("*")
-    .eq("is_available", true)
-    .order("created_at", { ascending: false });
+    .from('donors')
+    .select('*')
+    .eq('is_available', true)
+    .order('created_at', { ascending: false });
 
-  if (group) {
-    query = query.eq("blood_group", group);
-  }
-
-  if (city) {
-    query = query.ilike("city", `%${city}%`);
-  }
+  if (group) query = query.eq('blood_group', group);
+  if (city) query = query.ilike('city', `%${city}%`);
 
   const { data, error } = await query;
 
   if (error) {
-    console.error(error);
-
+    console.error('Donors Error:', error);
     grid.innerHTML = `
-      <div class="col-span-full text-center py-12">
-        <div class="text-4xl mb-3">⚠️</div>
-        <p class="text-rose-600 font-bold">
-          माहिती मिळवताना अडचण आली.
-        </p>
-        <p class="text-slate-500 text-sm mt-2">
-          ${escapeHTML(error.message)}
-        </p>
-      </div>
-    `;
-
+      <div class="col-span-full text-center py-10 text-rose-700">
+        रक्तदात्यांची माहिती मिळवताना अडचण आली.<br>
+        <small>${escapeHTML(error.message)}</small>
+      </div>`;
     return;
   }
 
-  const stat = document.getElementById("stat-donors");
+  const donors = data || [];
+  const stat = document.getElementById('stat-donors');
+  if (stat) stat.textContent = donors.length;
 
-  if (stat) {
-    stat.textContent = data.length;
-  }
-
-  if (!data || data.length === 0) {
-
+  if (!donors.length) {
     grid.innerHTML = `
-      <div class="col-span-full text-center py-16">
+      <div class="col-span-full text-center p-10 rounded-3xl bg-white border">
         <div class="text-5xl mb-4">🔎</div>
-        <h3 class="text-xl font-bold text-slate-700">
-          रक्तदाता सापडले नाहीत
-        </h3>
+        <h3 class="text-xl font-bold">सध्या रक्तदाता उपलब्ध नाही</h3>
         <p class="text-slate-500 mt-2">
           दुसरा रक्तगट किंवा शहर निवडून पाहा.
         </p>
-      </div>
-    `;
-
+        <button onclick="openRequestModal()" class="btn btn-primary mt-5">
+          🚨 रक्ताची विनंती करा
+        </button>
+      </div>`;
     return;
   }
 
-  grid.innerHTML = data.map(d => {
-
-    const name = escapeHTML(d.full_name);
+  grid.innerHTML = donors.map(d => {
+    const name = escapeHTML(titleCaseName(d.full_name));
     const cityName = escapeHTML(d.city);
-    const age = escapeHTML(d.age);
-    const gender = escapeHTML(
-      d.gender === 'Male' ? 'पुरुष' :
-      d.gender === 'Female' ? 'महिला' :
-      d.gender
+    const blood = escapeHTML(d.blood_group);
+    const age = d.age == null ? 'माहिती नाही' : escapeHTML(d.age);
+    const phone = digits(d.mobile_number);
+    const validPhone = /^\d{10}$/.test(phone);
+    const whatsapp = '91' + phone;
+
+    const donated = d.last_donated_at || d.last_donated_date;
+    const donatedText = donated
+      ? new Date(donated).toLocaleDateString('mr-IN')
+      : 'माहिती उपलब्ध नाही';
+
+    const shareText = encodeURIComponent(
+      `LifeDrop रक्तदाता माहिती\nनाव: ${d.full_name || ''}\nरक्तगट: ${d.blood_group || ''}\nशहर: ${d.city || ''}\nमोबाईल: ${phone}`
     );
-    const bloodGroup = escapeHTML(d.blood_group);
-    const address = escapeHTML(d.address);
-
-    const phone = getPhoneNumber(d.mobile_number);
-    const whatsapp = getWhatsAppNumber(d.mobile_number);
-
-    const safePhone = /^\d{10,13}$/.test(phone)
-      ? phone
-      : '';
-
-    const safeWhatsApp = /^\d{12}$/.test(whatsapp)
-      ? whatsapp
-      : '';
 
     return `
-      <article class="donor-card reveal">
-
-        <div class="flex justify-between items-start mb-5">
-
-          <div class="flex gap-3 items-center">
-
-            <div class="w-12 h-12 rounded-2xl
-              bg-gradient-to-br from-rose-100 to-pink-200
-              flex items-center justify-center text-2xl">
-              👤
-            </div>
-
-            <div>
-              <h3 class="font-extrabold text-lg text-slate-900">
-                ${name}
-              </h3>
-
-              <p class="text-xs text-slate-500 mt-1">
-                <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-1"></span>
-                उपलब्ध रक्तदाता
-              </p>
-            </div>
-
+      <article class="donor-card">
+        <div class="flex justify-between items-start gap-3 mb-5">
+          <div>
+            <div class="w-11 h-11 rounded-2xl bg-rose-50 grid place-items-center text-xl mb-3">👤</div>
+            <h3 class="font-extrabold text-lg">${name}</h3>
+            <p class="text-sm text-slate-500">${cityName}</p>
           </div>
-
-          <span class="blood-badge px-3 py-2 rounded-xl font-extrabold text-sm">
-            ${bloodGroup}
-          </span>
-
+          <div class="blood-badge">${blood}</div>
         </div>
 
-        <div class="bg-rose-50/70 rounded-2xl p-4 space-y-3 mb-5">
-
-          <div class="flex justify-between text-sm">
-            <span class="text-slate-500">📍 शहर</span>
-            <span class="font-bold text-slate-800">${cityName}</span>
+        <div class="rounded-2xl bg-rose-50 p-4 space-y-3 mb-5 text-sm">
+          <div class="flex justify-between">
+            <span>वय</span><b>${age}</b>
           </div>
-
-          <div class="flex justify-between text-sm">
-            <span class="text-slate-500">🎂 वय</span>
-            <span class="font-bold text-slate-800">${age} वर्षे</span>
+          <div class="flex justify-between">
+            <span>स्थिती</span>
+            <b class="text-emerald-700">● उपलब्ध</b>
           </div>
-
-          <div class="flex justify-between text-sm">
-            <span class="text-slate-500">👤 लिंग</span>
-            <span class="font-bold text-slate-800">${gender}</span>
+          <div class="flex justify-between gap-2">
+            <span>शेवटचे रक्तदान</span>
+            <b class="text-right">${escapeHTML(donatedText)}</b>
           </div>
-
-          ${
-            address
-            ? `
-              <div class="border-t border-rose-100 pt-3 text-sm">
-                <span class="text-slate-500">पत्ता:</span>
-                <p class="font-medium text-slate-700 mt-1">
-                  ${address}
-                </p>
-              </div>
-            `
-            : ''
-          }
-
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
-
+        <div class="grid grid-cols-2 gap-2">
           ${
-            safePhone
-            ? `
-              <a href="tel:${safePhone}"
-                class="text-center bg-slate-900 hover:bg-slate-700
-                text-white py-3 rounded-xl text-sm font-bold transition">
-                ☎ कॉल करा
-              </a>
-            `
-            : `
-              <span class="text-center bg-slate-200 text-slate-500 py-3 rounded-xl text-sm font-bold">
-                नंबर उपलब्ध नाही
-              </span>
-            `
+            validPhone
+              ? `<a href="tel:${phone}" class="btn btn-primary text-sm">☎ कॉल करा</a>
+                 <a href="https://wa.me/${whatsapp}" target="_blank" rel="noopener noreferrer" class="btn bg-emerald-600 text-white text-sm">WhatsApp</a>
+                 <button type="button" data-copy="${phone}" class="btn btn-light text-sm col-span-2">▣ नंबर कॉपी करा</button>`
+              : `<span class="col-span-2 text-center text-slate-500">मोबाईल नंबर उपलब्ध नाही</span>`
           }
-
-          ${
-            safeWhatsApp
-            ? `
-              <a href="https://wa.me/${safeWhatsApp}"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-center bg-emerald-600 hover:bg-emerald-700
-                text-white py-3 rounded-xl text-sm font-bold transition">
-                WhatsApp
-              </a>
-            `
-            : `
-              <span class="text-center bg-slate-200 text-slate-500 py-3 rounded-xl text-sm font-bold">
-                WhatsApp उपलब्ध नाही
-              </span>
-            `
-          }
-
+          <button type="button" data-share="${shareText}" class="btn btn-light text-sm col-span-2">↗ शेअर करा</button>
         </div>
+      </article>`;
+  }).join('');
 
-      </article>
-    `;
+  grid.querySelectorAll('[data-copy]').forEach(button => {
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy);
+        toast('मोबाईल नंबर कॉपी झाला.');
+      } catch {
+        toast('नंबर कॉपी करता आला नाही.');
+      }
+    });
+  });
 
-  }).join("");
-
-  // Activate animations on dynamically loaded cards
-  if (window.observeReveal) {
-    window.observeReveal();
-  }
+  grid.querySelectorAll('[data-share]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const text = decodeURIComponent(button.dataset.share);
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: 'LifeDrop रक्तदाता', text });
+        } else {
+          await navigator.clipboard.writeText(text);
+          toast('शेअर माहिती कॉपी झाली.');
+        }
+      } catch (error) {
+        if (error.name !== 'AbortError') toast('शेअर करता आले नाही.');
+      }
+    });
+  });
 }
 
-// ==========================================
-// LOAD STATISTICS
-// ==========================================
+/* ==========================================
+   LOAD STATISTICS
+========================================== */
 
 async function loadStats() {
-
   const { count, error } = await db
-    .from("blood_requests")
-    .select("*", {
-      count: "exact",
-      head: true
-    });
+    .from('blood_requests')
+    .select('*', { count: 'exact', head: true });
 
   if (error) {
-    console.error("Statistics error:", error);
+    console.error('Stats Error:', error);
     return;
   }
 
-  const requestStat = document.getElementById("stat-requests");
-
-  if (requestStat) {
-    requestStat.textContent = count || 0;
-  }
+  const stat = document.getElementById('stat-requests');
+  if (stat) stat.textContent = count || 0;
 }
 
-// ==========================================
-// REGISTER NEW DONOR
-// ==========================================
+/* ==========================================
+   DONOR REGISTRATION
+========================================== */
 
-document.getElementById("donor-form")
-.addEventListener("submit", async (e) => {
+async function handleDonorSubmit(event) {
+  event.preventDefault();
 
-  e.preventDefault();
+  const form = event.currentTarget;
+  const msg = document.getElementById('donor-msg');
+  const button = form.querySelector('[type="submit"]');
 
-  const msg = document.getElementById("donor-msg");
-  const submitBtn = e.target.querySelector('[type="submit"]');
+  if (!form.reportValidity()) return;
 
-  const formData = Object.fromEntries(
-    new FormData(e.target).entries()
-  );
+  const fd = Object.fromEntries(new FormData(form).entries());
 
-  formData.age = parseInt(formData.age, 10);
+  fd.full_name = String(fd.full_name || '').trim();
+  fd.age = Number(fd.age);
+  fd.mobile_number = digits(fd.mobile_number);
 
-  submitBtn.disabled = true;
-  submitBtn.textContent = "नोंदणी होत आहे...";
+  if (fd.age < 18 || fd.age > 65) {
+    showMessage(msg, 'वय १८ ते ६५ वर्षांच्या दरम्यान असावे.', false);
+    return;
+  }
 
-  const { error } = await db
-    .from("donors")
-    .insert([formData]);
+  if (!/^\d{10}$/.test(fd.mobile_number)) {
+    showMessage(msg, '१० अंकी मोबाईल नंबर भरा.', false);
+    return;
+  }
 
-  msg.classList.remove("hidden");
+  if (!fd.email) delete fd.email;
+  if (!fd.address) delete fd.address;
+
+  setBusy(button, true, 'नोंदणी होत आहे...');
+
+  const { error } = await db.from('donors').insert([fd]);
 
   if (error) {
-
-    console.error(error);
-
-    msg.className =
-      "text-center text-sm font-semibold mt-4 text-rose-600";
-
-    msg.textContent =
-      "नोंदणी करताना अडचण आली: " + error.message;
-
+    console.error('Registration Error:', error);
+    showMessage(msg, 'नोंदणी अयशस्वी: ' + error.message, false);
+    toast('नोंदणी पूर्ण झाली नाही.');
   } else {
-
-    msg.className =
-      "text-center text-sm font-semibold mt-4 text-emerald-600";
-
-    msg.textContent =
-      "❤️ धन्यवाद! तुमची रक्तदाता नोंदणी यशस्वी झाली.";
-
-    e.target.reset();
-
+    showMessage(msg, '❤️ तुमची रक्तदाता नोंदणी यशस्वी झाली!', true);
+    toast('रक्तदाता नोंदणी यशस्वी झाली!');
+    form.reset();
     await loadDonors();
   }
 
-  submitBtn.disabled = false;
-  submitBtn.textContent = "❤️ रक्तदाता म्हणून नोंदणी करा";
+  setBusy(button, false, '❤️ रक्तदाता म्हणून नोंदणी करा');
+}
 
-});
-
-// ==========================================
-// BLOOD REQUEST MODAL
-// ==========================================
+/* ==========================================
+   REQUEST MODAL
+========================================== */
 
 function openRequestModal() {
-
-  const modal = document.getElementById("request-modal");
-
+  const modal = document.getElementById('request-modal');
   if (!modal) return;
 
-  modal.classList.remove("hidden");
-  modal.classList.add("flex");
-
-  document.body.style.overflow = "hidden";
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  document.body.style.overflow = 'hidden';
 }
 
 function closeRequestModal() {
-
-  const modal = document.getElementById("request-modal");
-
+  const modal = document.getElementById('request-modal');
   if (!modal) return;
 
-  modal.classList.add("hidden");
-  modal.classList.remove("flex");
-
-  document.body.style.overflow = "";
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+  document.body.style.overflow = '';
 }
 
-// ==========================================
-// SUBMIT BLOOD REQUEST
-// ==========================================
+window.openRequestModal = openRequestModal;
+window.closeRequestModal = closeRequestModal;
+window.loadDonors = loadDonors;
 
-document.getElementById("request-form")
-.addEventListener("submit", async (e) => {
+/* ==========================================
+   BLOOD REQUEST SUBMISSION
+========================================== */
 
-  e.preventDefault();
+async function handleRequestSubmit(event) {
+  event.preventDefault();
 
-  const msg = document.getElementById("req-msg");
-  const submitBtn = e.target.querySelector('[type="submit"]');
+  const form = event.currentTarget;
+  const msg = document.getElementById('req-msg');
+  const button = form.querySelector('[type="submit"]');
 
-  const formData = Object.fromEntries(
-    new FormData(e.target).entries()
-  );
+  if (!form.reportValidity()) return;
 
-  submitBtn.disabled = true;
-  submitBtn.textContent = "विनंती सबमिट होत आहे...";
+  const fd = Object.fromEntries(new FormData(form).entries());
 
-  const { error } = await db
-    .from("blood_requests")
-    .insert([formData]);
+  fd.requester_name = String(fd.requester_name || '').trim();
+  fd.requester_phone = digits(fd.requester_phone);
+  fd.status = 'pending';
 
-  msg.classList.remove("hidden");
+  if (!/^\d{10}$/.test(fd.requester_phone)) {
+    showMessage(msg, '१० अंकी मोबाईल नंबर भरा.', false);
+    return;
+  }
+
+  if (!fd.hospital_name) delete fd.hospital_name;
+  if (!fd.message) delete fd.message;
+
+  setBusy(button, true, 'विनंती सबमिट होत आहे...');
+
+  const { error } = await db.from('blood_requests').insert([fd]);
 
   if (error) {
-
-    console.error(error);
-
-    msg.className =
-      "text-center text-sm font-semibold mt-4 text-rose-600";
-
-    msg.textContent =
-      "विनंती सबमिट झाली नाही: " + error.message;
-
-    submitBtn.disabled = false;
-    submitBtn.textContent = "रक्ताची विनंती सबमिट करा";
-
+    console.error('Request Error:', error);
+    showMessage(msg, 'विनंती अयशस्वी: ' + error.message, false);
+    setBusy(button, false, 'रक्ताची विनंती सबमिट करा');
   } else {
-
-    msg.className =
-      "text-center text-sm font-semibold mt-4 text-emerald-600";
-
-    msg.textContent =
-      "❤️ तुमची रक्तविनंती यशस्वीरीत्या नोंदवली आहे.";
-
-    e.target.reset();
-
+    showMessage(msg, '❤️ तुमची रक्तविनंती नोंदवली आहे!', true);
+    toast('रक्तविनंती यशस्वीरीत्या नोंदवली!');
+    form.reset();
     await loadStats();
-
-    submitBtn.textContent = "विनंती यशस्वी!";
 
     setTimeout(() => {
       closeRequestModal();
-
-      submitBtn.disabled = false;
-      submitBtn.textContent = "रक्ताची विनंती सबमिट करा";
-
-      msg.classList.add("hidden");
-
+      msg.classList.add('hidden');
+      setBusy(button, false, 'रक्ताची विनंती सबमिट करा');
     }, 1500);
-
   }
-
-});
-
-// ==========================================
-// INITIALIZATION
-// ==========================================
-
-async function initializeLifeDrop() {
-
-  await loadBloodGroups();
-
-  await Promise.all([
-    loadDonors(),
-    loadStats()
-  ]);
-
 }
 
-initializeLifeDrop();
+/* ==========================================
+   START APPLICATION
+========================================== */
+
+async function initializeLifeDrop() {
+  console.log('LifeDrop app.js loaded successfully.');
+
+  const donorForm = document.getElementById('donor-form');
+  const requestForm = document.getElementById('request-form');
+
+  if (donorForm) {
+    donorForm.addEventListener('submit', handleDonorSubmit);
+  }
+
+  if (requestForm) {
+    requestForm.addEventListener('submit', handleRequestSubmit);
+  }
+
+  try {
+    await loadBloodGroups();
+    await Promise.all([
+      loadDonors(),
+      loadStats()
+    ]);
+    console.log('LifeDrop initialized successfully.');
+  } catch (error) {
+    console.error('LifeDrop initialization error:', error);
+    toast('वेबसाइट सुरू करताना अडचण आली.');
+  }
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeLifeDrop);
+} else {
+  initializeLifeDrop();
+}
