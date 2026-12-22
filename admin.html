@@ -1,14 +1,11 @@
-
 <!DOCTYPE html>
 <html lang="mr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#8f0028">
+<meta name="robots" content="noindex,nofollow">
 <title>LifeDrop | Admin Dashboard</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-<script src="app.js"></script>
 <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
@@ -20,19 +17,23 @@ body{font-family:Manrope,"Noto Sans Devanagari",sans-serif;background:#fff7f9;co
 .field:focus{border-color:#a4002d;box-shadow:0 0 0 4px #a4002d12}
 .primary{background:linear-gradient(135deg,#990027,#d91e4c);color:#fff;transition:.2s}
 .primary:hover{transform:translateY(-2px);box-shadow:0 10px 25px #a4002d30}
+.primary:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.secondary{border:1px solid #edcbd5;background:#fff;color:#9d002b;transition:.2s}
+.secondary:hover{background:#fff0f4}
 .card{background:#fff;border:1px solid #f1e1e6;border-radius:20px;box-shadow:0 10px 30px #6d00200a}
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:650px}
 th{background:#fff2f5;color:#8c1538;font-size:12px;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:15px}
-td{padding:15px;border-bottom:1px solid #f3e8eb;font-size:13px}
+td{padding:15px;border-bottom:1px solid #f3e8eb;font-size:13px;vertical-align:middle}
 tbody tr:hover{background:#fff9fa}
 .material-symbols-outlined{vertical-align:middle}
+:focus-visible{outline:3px solid #d51d48;outline-offset:2px}
 </style>
 </head>
 <body class="min-h-screen">
 
-<div class="fixed -top-32 -right-20 w-96 h-96 rounded-full bg-rose-200/30 blur-3xl pointer-events-none"></div>
-<div class="fixed bottom-0 -left-20 w-96 h-96 rounded-full bg-pink-200/30 blur-3xl pointer-events-none"></div>
+<div class="fixed -top-32 -right-20 w-96 h-96 rounded-full bg-rose-200/30 blur-3xl pointer-events-none" aria-hidden="true"></div>
+<div class="fixed bottom-0 -left-20 w-96 h-96 rounded-full bg-pink-200/30 blur-3xl pointer-events-none" aria-hidden="true"></div>
 
 <!-- LOGIN -->
 <section id="login-view" class="relative min-h-screen flex items-center justify-center p-4">
@@ -47,7 +48,7 @@ tbody tr:hover{background:#fff9fa}
    <p class="text-xs leading-6 text-rose-900">हे पॅनेल केवळ अधिकृत प्रशासकीय वापरासाठी आहे. तुमची लॉगिन माहिती सुरक्षित ठेवा.</p>
   </div>
   <form id="admin-login-form" class="space-y-5">
-   <label class="block"><span class="block text-sm font-bold mb-2">Username</span><input id="admin-username" type="text" required autocomplete="username" class="field" placeholder="Admin username"></label>
+   <label class="block"><span class="block text-sm font-bold mb-2">Email</span><input id="admin-username" type="email" required autocomplete="username" class="field" placeholder="admin@example.com"></label>
    <label class="block"><span class="block text-sm font-bold mb-2">Password</span><input id="admin-password" type="password" required autocomplete="current-password" class="field" placeholder="Admin password"></label>
    <p id="login-error" class="text-sm text-red-600 font-semibold" role="alert"></p>
    <button type="submit" class="primary rounded-xl w-full py-4 font-extrabold"><span class="material-symbols-outlined mr-2">lock_open</span>Admin Login</button>
@@ -72,11 +73,13 @@ tbody tr:hover{background:#fff9fa}
  </header>
 
  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-9">
-  <div class="mb-8">
+  <div class="mb-6">
    <div class="text-xs font-extrabold tracking-widest text-rose-700 mb-2">ADMINISTRATION</div>
    <h1 class="text-3xl sm:text-4xl font-extrabold">Dashboard</h1>
    <p class="text-sm text-slate-500 mt-2">LifeDrop व्यवस्थापन आणि नोंदणी माहिती.</p>
   </div>
+
+  <p id="admin-msg" class="text-sm font-bold mb-5" role="status"></p>
 
   <div class="grid sm:grid-cols-3 gap-4 mb-9">
    <article class="card p-6"><div class="flex justify-between"><span class="text-sm font-bold text-slate-500">एकूण रक्तदाते</span><span class="material-symbols-outlined text-rose-700">groups</span></div><div id="adm-stat-donors" class="text-4xl font-extrabold mt-4">0</div><div class="text-xs text-slate-400 mt-2">Donor registrations</div></article>
